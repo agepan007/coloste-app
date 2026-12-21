@@ -109,7 +109,7 @@
       .taskTag{font-size:9px}
     }
 
-    /* v1.3: compact calendar and planner controls */
+    /* v1.4: compact calendar and planner controls */
     #plannerView .calendarSection{padding:10px 8px}
     #plannerView .calendarGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:stretch}
     #plannerView .dayCell{min-width:0;min-height:66px;padding:4px 3px;border-radius:6px;overflow:hidden}
@@ -148,6 +148,11 @@
       #plannerView .taskTag,#plannerView .taskAction{font-size:9px}
       #plannerView .calendarGrid{gap:2px}
     }
+    /* Keep both replant actions readable in narrow calendar cells. */
+    #plannerView .task-replant-full .taskAction{white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}
+    #plannerView .task-replant-full{padding-left:0;padding-right:0}
+    @media(max-width:560px){#plannerView .task-replant-full .taskAction{font-size:9px;line-height:1.15}}
+    @media(max-width:350px){#plannerView .task-replant-full .taskAction{font-size:8px}}
   </style>
 </head>
 <body>
@@ -312,7 +317,7 @@
     </section>
   </div>
 
-  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.3</footer>
+  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.4</footer>
 </main>
 
 <script>
@@ -676,7 +681,8 @@ function renderPlanner(){
       area.className='taskArea';area.textContent=task.area;
       const action=document.createElement('span');
       action.className='taskAction';
-      action.textContent=({sow:'種蒔',big:'BIG',replant:'刈取'})[task.type];
+      action.textContent=({sow:'種蒔',big:'BIG',replant:'刈取・種蒔'})[task.type];
+      if(task.type==='replant'){tag.classList.add('task-replant-full');}
       tag.append(area,action);
       tag.title=task.label;
       tag.setAttribute('aria-label',task.label);
