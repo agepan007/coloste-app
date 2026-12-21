@@ -1,19 +1,711 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#315b49"><title>コロステ 出荷メモ</title><link rel="manifest" href="manifest.webmanifest"><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f0;color:#253a30;font-family:system-ui,-apple-system,sans-serif;font-size:15px}main{max-width:600px;margin:auto;padding:14px 14px 40px}header{background:#315b49;color:#fff;padding:15px 16px}header div{max-width:572px;margin:auto}h1{font-size:21px;margin:0}header small{opacity:.85}section{background:#fff;border:1px solid #dce5da;border-radius:15px;padding:14px;margin-bottom:12px}h2{font-size:17px;margin:0 0 10px}label{font-size:13px;font-weight:600;display:block;margin:7px 0 4px}select,button{font:inherit;border:1px solid #b8c8ba;border-radius:9px;background:white;color:#253a30;min-height:44px;padding:8px;cursor:pointer}select{width:100%}button:disabled{opacity:.45;cursor:default}button.primary{background:#315b49;color:white;border-color:#315b49}button:focus-visible,select:focus-visible{outline:3px solid #dcac3a;outline-offset:2px}.row{display:flex;gap:7px;align-items:center}.row>*{flex:1;min-width:0}.metric{font-weight:750;font-size:26px}.muted{color:#62776a;font-size:12px}.bar{height:9px;background:#e4e9e0;border-radius:12px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:#659a68}.summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;white-space:nowrap;font-size:13px}.tabs button.active{background:#315b49;color:white;border-color:#315b49}.tablewrap{overflow:auto}table{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed}th{font-size:12px;color:#4d6658}th:first-child{width:44px}td:first-child{text-align:center;font-weight:650;font-size:13px}td{padding:0}td button{width:100%;min-height:43px;font-size:19px;font-weight:bold;background:#eef1ed;border-color:#dce4da;padding:3px}.mark-done{background:#d2ecd7;color:#185d35;border-color:#99cca3}.mark-no{background:#f9dfd9;color:#a43a2b;border-color:#e9b8ab}.mark-na{background:#dfe1e4;color:#555b64;border-color:#bfc4cb}.legend{font-size:12px;color:#62776a;margin:6px 0}.warning{background:#fff0d5;color:#774800;padding:8px;border-radius:8px;font-size:13px;margin:8px 0}.notice{min-height:19px;font-size:12px;color:#315b49;margin:8px 0 0}.tools{margin-top:9px}.tools button{font-size:13px}details summary{cursor:pointer;font-weight:bold}details p{font-size:13px;line-height:1.6}#itemCounts{font-size:12px;line-height:1.6}footer{font-size:12px;color:#62776a;text-align:center;padding:6px} @media(max-width:360px){main{padding:9px}section{padding:10px}table{border-spacing:3px}th{font-size:11px}}
-</style></head><body><header><div><h1>🌱 コロステ 出荷メモ</h1><small>出荷・BIG収穫の記録</small></div></header><main>
-<section><div class="summary"><span>全体の達成率</span><span id="totalPercent" class="metric">0%</span></div><div class="bar"><span id="totalBar"></span></div><div id="totalCount" class="muted"></div><div id="saveWarning" class="warning" hidden></div></section>
-<section><div class="row"><div><label for="category">分類</label><select id="category"></select></div><div><label for="item">品目</label><select id="item"></select></div></div><div class="summary" style="margin-top:12px"><strong id="itemTitle"></strong><span id="itemProgress" class="muted"></span></div><div class="bar"><span id="itemBar"></span></div><div id="itemCounts"></div></section>
-<section><h2>レベル別の記録</h2><div class="tabs" id="filters"><button data-filter="all" class="active">すべて</button><button data-filter="missing">未達成</button><button data-filter="big">BIG未達成</button><button data-filter="unknown">未確認</button></div><label for="mode">タップ時の操作</label><select id="mode"><option value="done">○ 達成（もう一度押すと解除）</option><option value="no">× 未達成と確認</option><option value="na">－ 対象外</option><option value="clear">空欄に戻す</option></select><p class="legend">○ 達成済み　× 未達成確認済み　－ 対象外　空欄 未確認</p><div class="row"><button id="prev" aria-label="前のレベル">◀ 前</button><select id="page" aria-label="表示するレベル"></select><button id="next" aria-label="次のレベル">次 ▶</button></div><div class="tablewrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div><p id="empty" class="muted" hidden>表示条件に該当するレベルはありません。</p><div class="row tools"><button id="undo" disabled>直前の入力を戻す</button></div><div id="notice" class="notice" aria-live="polite"></div></section>
-<section><h2>保存・バックアップ</h2><p class="muted">入力はこの端末のブラウザに自動保存。端末変更やデータ削除に備えてバックアップを保管してください。</p><div class="row"><button class="primary" id="backup">バックアップ保存</button><button id="restore">復元</button></div><input type="file" id="restoreFile" accept="application/json,.json" hidden><p id="lastSave" class="muted"></p><details><summary>使い方</summary><p>分類と品目を選んで、出荷したレベルのNORMAL・CAN、BIG収穫したレベルのBIGをタップします。未達成・BIG未達成・未確認で絞り込みできます。対象外の枠は集計から除外します。</p><p>この版はExcelのLv別管理品目を対象にしています。料理・その他、称号などはまだ含みません。NORMAL・CANの有無など未検証の枠は実機に合わせて対象外にしてください。記録は初期状態では空欄です。</p></details></section><footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.1</footer></main>
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#315b49">
+  <title>コロステ やり込みメモ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f6f0;color:#253a30;font-family:system-ui,-apple-system,sans-serif;font-size:15px}
+    main{max-width:760px;margin:auto;padding:14px 14px 40px}
+    header{background:#315b49;color:#fff;padding:15px 16px}
+    header div{max-width:732px;margin:auto}
+    h1{font-size:21px;margin:0}
+    header small{opacity:.88}
+    section{background:#fff;border:1px solid #dce5da;border-radius:15px;padding:14px;margin-bottom:12px}
+    h2{font-size:17px;margin:0 0 10px}
+    h3{font-size:15px;margin:0 0 8px}
+    label{font-size:13px;font-weight:600;display:block;margin:7px 0 4px}
+    select,button,input[type="number"]{font:inherit;border:1px solid #b8c8ba;border-radius:9px;background:white;color:#253a30;min-height:44px;padding:8px}
+    select,input[type="number"]{width:100%}
+    button{cursor:pointer}
+    button:disabled{opacity:.45;cursor:default}
+    button.primary{background:#315b49;color:white;border-color:#315b49}
+    button.ghost{background:#f6f8f4}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dcac3a;outline-offset:2px}
+    .row{display:flex;gap:8px;align-items:flex-start}
+    .row>*{flex:1;min-width:0}
+    .metric{font-weight:750;font-size:26px}
+    .muted{color:#62776a;font-size:12px}
+    .bar{height:9px;background:#e4e9e0;border-radius:12px;overflow:hidden;margin:8px 0}
+    .bar span{display:block;height:100%;background:#659a68}
+    .summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .tabs button{flex:1;white-space:nowrap;font-size:13px}
+    .tabs button.active{background:#315b49;color:white;border-color:#315b49}
+    .tablewrap{overflow:auto}
+    table{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed}
+    th{font-size:12px;color:#4d6658}
+    th:first-child{width:44px}
+    td:first-child{text-align:center;font-weight:650;font-size:13px}
+    td{padding:0}
+    td button{width:100%;min-height:43px;font-size:19px;font-weight:bold;background:#eef1ed;border-color:#dce4da;padding:3px}
+    .mark-done{background:#d2ecd7;color:#185d35;border-color:#99cca3}
+    .mark-no{background:#f9dfd9;color:#a43a2b;border-color:#e9b8ab}
+    .mark-na{background:#dfe1e4;color:#555b64;border-color:#bfc4cb}
+    .legend{font-size:12px;color:#62776a;margin:6px 0}
+    .warning{background:#fff0d5;color:#774800;padding:8px;border-radius:8px;font-size:13px;margin:8px 0}
+    .notice{min-height:19px;font-size:12px;color:#315b49;margin:8px 0 0}
+    .tools{margin-top:9px}
+    .tools button{font-size:13px}
+    details summary{cursor:pointer;font-weight:bold}
+    details p{font-size:13px;line-height:1.6}
+    #itemCounts{font-size:12px;line-height:1.6}
+    footer{font-size:12px;color:#62776a;text-align:center;padding:6px}
+    .hidden{display:none !important}
+
+    .viewtabs{margin-bottom:12px}
+    .viewtabs button{font-size:14px}
+
+    .areaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+    .areaCard{border:1px solid #dce5da;border-radius:12px;padding:10px;background:#fbfcfa}
+    .areaCard .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .areaCard .head label{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+    .areaCard small{display:block;color:#62776a;margin-top:5px}
+    .miniStatWrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+    .miniStat{border:1px solid #dce5da;border-radius:12px;padding:10px;background:#fbfcfa}
+    .miniStat strong{display:block;font-size:12px;color:#62776a;margin-bottom:4px}
+    .miniStat span{font-size:17px;font-weight:750}
+    .planAreaCounts{font-size:12px;line-height:1.7;color:#455b50;background:#fbfcfa;border:1px solid #dce5da;border-radius:12px;padding:10px}
+    .planBtns{margin-top:10px}
+
+    .calendarWrap{margin-top:10px}
+    .calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .dayCell{background:#f9faf8;border:1px solid #dce5da;border-radius:10px;padding:6px;min-height:106px;position:relative;cursor:pointer;transition:.15s}
+    .dayCell:hover{background:#f4f8f3}
+    .dayCell.noTask{cursor:default;background:#fcfcfb}
+    .dayCell.doneDay{background:#edf7ef;border-color:#8fc59c}
+    .dayCell.doneDay::after{content:'✓';position:absolute;top:6px;right:6px;font-size:12px;font-weight:700;color:#2a7a43;background:#d7efdd;border-radius:999px;padding:2px 6px}
+    .dayNum{font-size:13px;font-weight:700;margin-bottom:5px}
+    .taskList{display:flex;flex-direction:column;gap:4px}
+    .taskTag{display:block;width:100%;text-align:left;border:none;border-radius:8px;padding:5px 6px;font-size:11px;line-height:1.35}
+    .task-sow{background:#f7e8b3;color:#6e5600}
+    .task-big{background:#f8d8d8;color:#8a2c2c;font-weight:700}
+    .task-replant{background:#d8ebda;color:#245e38}
+    .calLegend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#62776a;margin-top:10px}
+    .calLegend span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+    .calLegend .l-sow::before{background:#f7e8b3}
+    .calLegend .l-big::before{background:#f8d8d8}
+    .calLegend .l-replant::before{background:#d8ebda}
+    .planHint{margin-top:6px}
+
+    @media(max-width:560px){
+      main{padding:10px}
+      section{padding:11px}
+      .row{flex-direction:column}
+      .areaGrid{grid-template-columns:1fr}
+      .miniStatWrap{grid-template-columns:1fr 1fr}
+      .dayCell{min-height:92px;padding:5px}
+      .taskTag{font-size:10px;padding:4px 5px}
+      .dayNum{font-size:12px}
+    }
+    @media(max-width:360px){
+      table{border-spacing:3px}
+      th{font-size:11px}
+      .calendarGrid{gap:4px}
+      .dayCell{min-height:82px;padding:4px}
+      .taskTag{font-size:9px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🌱 コロステ やり込みメモ</h1>
+    <small>出荷管理 ＋ BIG栽培予定表</small>
+  </div>
+</header>
+<main>
+  <section class="viewtabs">
+    <div class="tabs" id="viewTabs">
+      <button type="button" data-view="shipping" class="active">出荷管理</button>
+      <button type="button" data-view="planner">BIG栽培予定表</button>
+    </div>
+  </section>
+
+  <div id="shippingView">
+    <section>
+      <div class="summary"><span>全体の達成率</span><span id="totalPercent" class="metric">0%</span></div>
+      <div class="bar"><span id="totalBar"></span></div>
+      <div id="totalCount" class="muted"></div>
+      <div id="saveWarning" class="warning" hidden></div>
+    </section>
+
+    <section>
+      <div class="row">
+        <div><label for="category">分類</label><select id="category"></select></div>
+        <div><label for="item">品目</label><select id="item"></select></div>
+      </div>
+      <div class="summary" style="margin-top:12px"><strong id="itemTitle"></strong><span id="itemProgress" class="muted"></span></div>
+      <div class="bar"><span id="itemBar"></span></div>
+      <div id="itemCounts"></div>
+    </section>
+
+    <section>
+      <h2>レベル別の記録</h2>
+      <div class="tabs" id="filters">
+        <button data-filter="all" class="active">すべて</button>
+        <button data-filter="missing">未達成</button>
+        <button data-filter="big">BIG未達成</button>
+        <button data-filter="unknown">未確認</button>
+      </div>
+      <label for="mode">タップ時の操作</label>
+      <select id="mode">
+        <option value="done">○ 達成（もう一度押すと解除）</option>
+        <option value="no">× 未達成と確認</option>
+        <option value="na">－ 対象外</option>
+        <option value="clear">空欄に戻す</option>
+      </select>
+      <p class="legend">○ 達成済み　× 未達成確認済み　－ 対象外　空欄 未確認</p>
+      <div class="row">
+        <button id="prev" aria-label="前のレベル">◀ 前</button>
+        <select id="page" aria-label="表示するレベル"></select>
+        <button id="next" aria-label="次のレベル">次 ▶</button>
+      </div>
+      <div class="tablewrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+      <p id="empty" class="muted" hidden>表示条件に該当するレベルはありません。</p>
+      <div class="row tools"><button id="undo" disabled>直前の入力を戻す</button></div>
+      <div id="notice" class="notice" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>保存・バックアップ</h2>
+      <p class="muted">入力はこの端末のブラウザに自動保存。端末変更やデータ削除に備えてバックアップを保管してください。</p>
+      <div class="row"><button class="primary" id="backup">バックアップ保存</button><button id="restore">復元</button></div>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      <p id="lastSave" class="muted"></p>
+      <details>
+        <summary>使い方</summary>
+        <p>分類と品目を選んで、出荷したレベルのNORMAL・CAN、BIG収穫したレベルのBIGをタップします。未達成・BIG未達成・未確認で絞り込みできます。対象外の枠は集計から除外します。</p>
+        <p>この版はExcelのLv別管理品目を対象にしています。料理・その他、称号などはまだ含みません。NORMAL・CANの有無など未検証の枠は実機に合わせて対象外にしてください。記録は初期状態では空欄です。</p>
+      </details>
+    </section>
+  </div>
+
+  <div id="plannerView" class="hidden">
+    <section>
+      <h2>BIG栽培予定表</h2>
+      <div class="row">
+        <div>
+          <label for="planSeason">季節</label>
+          <select id="planSeason"></select>
+        </div>
+        <div>
+          <label for="planCrop">作物</label>
+          <select id="planCrop"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="planGrowth">基本成長日数</label>
+          <input id="planGrowth" type="number" min="1" max="30" value="4">
+        </div>
+        <div>
+          <label for="planStart">栽培開始日</label>
+          <input id="planStart" type="number" min="1" max="30" value="1">
+        </div>
+      </div>
+
+      <label>使用エリア</label>
+      <div class="areaGrid">
+        <div class="areaCard">
+          <div class="head"><label><input type="checkbox" id="areaRanch" checked>牧場</label></div>
+          <small>成長差 ±0日</small>
+        </div>
+        <div class="areaCard">
+          <div class="head"><label><input type="checkbox" id="areaSpring" checked>泉</label></div>
+          <small>成長差 −1日</small>
+        </div>
+        <div class="areaCard">
+          <div class="head"><label><input type="checkbox" id="areaMineUse" checked>採掘エリア</label></div>
+          <label for="areaMineParts">分割数</label>
+          <select id="areaMineParts">
+            <option value="1">1枠（まとめて使う）</option>
+            <option value="2">2枠（左側・右側）</option>
+          </select>
+          <small>成長差 −1日</small>
+        </div>
+        <div class="areaCard">
+          <div class="head"><label><input type="checkbox" id="areaVacantUse" checked>空き地エリア</label></div>
+          <label for="areaVacantParts">分割数</label>
+          <select id="areaVacantParts">
+            <option value="1">1枠</option>
+            <option value="2">2枠</option>
+            <option value="3">3枠</option>
+            <option value="4">4枠</option>
+          </select>
+          <small>成長差 ＋1日</small>
+        </div>
+      </div>
+
+      <div class="row planBtns">
+        <button type="button" class="primary" id="planGenerate">予定表を作成</button>
+        <button type="button" class="ghost" id="planReset">リセット</button>
+        <button type="button" class="ghost" id="planClearChecks">完了チェックを全解除</button>
+      </div>
+      <p id="planStatus" class="notice" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <div class="miniStatWrap">
+        <div class="miniStat"><strong>BIG判定回数</strong><span id="planBigCount">0回</span></div>
+        <div class="miniStat"><strong>判定日の重複</strong><span id="planOverlapCount">0回</span></div>
+        <div class="miniStat"><strong>使用栽培枠</strong><span id="planSlotCount">0枠</span></div>
+      </div>
+      <div class="planAreaCounts" id="planAreaCounts">予定表を作成すると、エリア別のBIG判定回数を表示します。</div>
+      <p class="muted planHint">設定と作業完了チェックはこの端末に自動保存されます。日付マスを押すと、その日の作業完了チェックができます。</p>
+    </section>
+
+    <section>
+      <h3>1日〜30日の予定表</h3>
+      <div class="calendarWrap">
+        <div class="calendarGrid" id="planCalendar"></div>
+      </div>
+      <div class="calLegend">
+        <span class="l-sow">種まき</span>
+        <span class="l-big">BIG確認</span>
+        <span class="l-replant">刈り取り・種まき</span>
+      </div>
+      <p class="muted">同じ日にBIG確認は1枠までになるよう、自動で日程をずらして作成します。</p>
+    </section>
+  </div>
+
+  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.2</footer>
+</main>
+
 <script>
 'use strict';
-const defs=[['春作物',['カブ','ジャガイモ','キュウリ','イチゴ','キャベツ'],['NORMAL','BIG','CAN']],['夏作物',['トマト','トウモロコシ','タマネギ','カボチャ','パイナップル'],['NORMAL','BIG','CAN']],['秋作物',['ナス','ニンジン','サツマイモ','ホウレンソウ','ピーマン'],['NORMAL','BIG','CAN']],['果樹',['モモ','バナナ','オレンジ','リンゴ','ブドウ'],['NORMAL','CAN']],['花',['ムーンドロップ草','トイフラワー','ピンクキャット草','青マジックレッド草','赤マジックレッド草'],['NORMAL','BIG','CAN']],['キノコ',['シイタケ','マツタケ','ドクツルタケ'],['NORMAL','CAN'],true],['卵',['鶏の卵','アヒルの卵'],['NORMAL','CAN'],true],['牛乳・羊毛',['牛乳','羊毛'],['NORMAL','CAN'],true],['マヨ・チーズ',['マヨネーズ','チーズ'],['NORMAL','CAN'],true],['ヨーグルト・毛糸',['ヨーグルト','毛糸玉'],['NORMAL','CAN'],true]];
-const groups=defs.map(([name,names,types,sizes],gi)=>({name,items:names.flatMap((n,ni)=>(sizes?['S','M','L']:['']).map((size,si)=>({id:`${gi}-${ni}-${si}`,name:n+size,types})))}));const items=groups.flatMap(g=>g.items);const key=(item,lv,type)=>`${item.id}:${lv}:${type}`;const validKeys=new Set(items.flatMap(it=>Array.from({length:100},(_,i)=>it.types.map(t=>key(it,i+1,t))).flat()));const STORE='coloste-shipping-v1';const $=id=>document.getElementById(id);let marks={},last='',undo=null,filter='all',page=0,storageOK=true;const warning=$('saveWarning');function warn(msg){warning.hidden=false;warning.textContent=msg}function sanitize(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('記録形式が違います');return Object.fromEntries(Object.entries(raw).filter(([k,v])=>validKeys.has(k)&&['done','no','na'].includes(v)))}
-try{const raw=localStorage.getItem(STORE);if(raw){const obj=JSON.parse(raw);marks=sanitize(obj.marks);last=typeof obj.savedAt==='string'?obj.savedAt:''}localStorage.setItem(STORE,JSON.stringify({version:1,marks,savedAt:last}));}catch(e){storageOK=false;warn('自動保存を利用できません。バックアップを保存してから閉じてください。')}
-function save(){last=new Date().toISOString();try{localStorage.setItem(STORE,JSON.stringify({version:1,marks,savedAt:last}));storageOK=true;warning.hidden=true}catch(e){storageOK=false;warn('自動保存できません。バックアップを保存してください。')}$('lastSave').textContent=(storageOK?'自動保存：':'保存未完了：')+new Date(last).toLocaleString('ja-JP')}
-function current(){return groups[+$('category').value].items[+$('item').value]}function stats(list){let total=0,done=0,no=0,na=0;for(const it of list)for(let lv=1;lv<=100;lv++)for(const t of it.types){total++;const v=marks[key(it,lv,t)];if(v==='done')done++;else if(v==='no')no++;else if(v==='na')na++}return{total:total-na,done,no,na,unknown:total-na-done-no}}function percent(s){return s.total?s.done/s.total*100:0}function fmt(n){return n.toLocaleString('ja-JP')}function renderStats(){const a=stats(items),b=stats([current()]);$('totalPercent').textContent=percent(a).toFixed(1)+'%';$('totalBar').style.width=percent(a)+'%';$('totalCount').textContent=`${fmt(a.done)} / ${fmt(a.total)} 枠　未確認 ${fmt(a.unknown)}`;$('itemTitle').textContent=current().name;$('itemProgress').textContent=`${b.done} / ${b.total}（${percent(b).toFixed(1)}%）`;$('itemBar').style.width=percent(b)+'%';$('itemCounts').textContent=`未達成確認 ${b.no}　未確認 ${b.unknown}　対象外 ${b.na}`}
-function option(sel,value,text){const o=document.createElement('option');o.value=value;o.textContent=text;sel.append(o)}function fillItems(){const sel=$('item');sel.replaceChildren();groups[+$('category').value].items.forEach((it,i)=>option(sel,i,it.name));filter='all';page=0;render()}
-function rows(){const it=current();return Array.from({length:100},(_,i)=>i+1).filter(lv=>{const v=t=>marks[key(it,lv,t)];return filter==='all'||(filter==='missing'&&it.types.some(t=>!['done','na'].includes(v(t))))||(filter==='unknown'&&it.types.some(t=>!v(t)))||(filter==='big'&&it.types.includes('BIG')&&!['done','na'].includes(v('BIG')))})}
-function render(){const it=current(),list=rows(),pages=Math.max(1,Math.ceil(list.length/15));page=Math.min(page,pages-1);$('filters').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.filter===filter);if(b.dataset.filter==='big')b.disabled=!it.types.includes('BIG')});$('page').replaceChildren();for(let i=0;i<pages;i++){const a=list[i*15],b=list[Math.min(list.length-1,i*15+14)];option($('page'),i,a?`Lv${a}～${b}`:'なし')}$('page').value=page;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;$('head').replaceChildren();const tr=document.createElement('tr');for(const t of ['Lv',...it.types]){const th=document.createElement('th');th.textContent=t;tr.append(th)}$('head').append(tr);$('body').replaceChildren();for(const lv of list.slice(page*15,page*15+15)){const row=document.createElement('tr'),td=document.createElement('td');td.textContent=lv;row.append(td);for(const type of it.types){const k=key(it,lv,type),v=marks[k],cell=document.createElement('td'),b=document.createElement('button');b.textContent=({done:'○',no:'×',na:'－'})[v]||'・';b.className=v?'mark-'+v:'';b.setAttribute('aria-label',`${it.name} Lv${lv} ${type} ${b.textContent}`);b.onclick=()=>{const old=marks[k],mode=$('mode').value,next=mode==='clear'||old===mode?undefined:mode;undo={k,old};if(next)marks[k]=next;else delete marks[k];save();$('notice').textContent=`${it.name} Lv${lv} ${type}：${next?({done:'達成',no:'未達成',na:'対象外'})[next]:'解除'}`;render()};cell.append(b);row.append(cell)}$('body').append(row)}$('empty').hidden=list.length>0;$('undo').disabled=!undo;renderStats()}
-groups.forEach((g,i)=>option($('category'),i,g.name));$('category').onchange=fillItems;$('item').onchange=()=>{filter='all';page=0;render()};$('filters').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){filter=b.dataset.filter;page=0;render()}};$('page').onchange=()=>{page=+$('page').value;render()};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('undo').onclick=()=>{if(!undo)return;const {k,old}=undo;if(old)marks[k]=old;else delete marks[k];undo=null;save();$('notice').textContent='直前の入力を取り消しました';render()};$('backup').onclick=()=>{const blob=new Blob([JSON.stringify({app:'coloste-shipping',version:1,savedAt:last,marks},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='coloste-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(obj.app!=='coloste-shipping'||obj.version!==1)throw new Error();const next=sanitize(obj.marks);if(confirm('現在の記録をバックアップの内容で上書きしますか？')){marks=next;undo=null;save();render();$('notice').textContent='バックアップを復元しました'}}catch(err){alert('このアプリのバックアップファイルを選択してください。')}e.target.value=''};if(last)$('lastSave').textContent='最終記録：'+new Date(last).toLocaleString('ja-JP');fillItems();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+
+const defs=[
+  ['春作物',['カブ','ジャガイモ','キュウリ','イチゴ','キャベツ'],['NORMAL','BIG','CAN']],
+  ['夏作物',['トマト','トウモロコシ','タマネギ','カボチャ','パイナップル'],['NORMAL','BIG','CAN']],
+  ['秋作物',['ナス','ニンジン','サツマイモ','ホウレンソウ','ピーマン'],['NORMAL','BIG','CAN']],
+  ['果樹',['モモ','バナナ','オレンジ','リンゴ','ブドウ'],['NORMAL','CAN']],
+  ['花',['ムーンドロップ草','トイフラワー','ピンクキャット草','青マジックレッド草','赤マジックレッド草'],['NORMAL','BIG','CAN']],
+  ['キノコ',['シイタケ','マツタケ','ドクツルタケ'],['NORMAL','CAN'],true],
+  ['卵',['鶏の卵','アヒルの卵'],['NORMAL','CAN'],true],
+  ['牛乳・羊毛',['牛乳','羊毛'],['NORMAL','CAN'],true],
+  ['マヨ・チーズ',['マヨネーズ','チーズ'],['NORMAL','CAN'],true],
+  ['ヨーグルト・毛糸',['ヨーグルト','毛糸玉'],['NORMAL','CAN'],true]
+];
+
+const groups=defs.map(([name,names,types,sizes],gi)=>(
+  {name,items:names.flatMap((n,ni)=>(sizes?['S','M','L']:['']).map((size,si)=>({id:`${gi}-${ni}-${si}`,name:n+size,types})))}
+));
+const items=groups.flatMap(g=>g.items);
+const key=(item,lv,type)=>`${item.id}:${lv}:${type}`;
+const validKeys=new Set(items.flatMap(it=>Array.from({length:100},(_,i)=>it.types.map(t=>key(it,i+1,t))).flat()));
+const STORE='coloste-shipping-v1';
+const PLAN_STORE='coloste-planner-v1';
+const $=id=>document.getElementById(id);
+
+/* ---------- 出荷管理 ---------- */
+let marks={},last='',undo=null,filter='all',page=0,storageOK=true;
+const warning=$('saveWarning');
+function warn(msg){warning.hidden=false;warning.textContent=msg}
+function sanitize(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('記録形式が違います');
+  return Object.fromEntries(Object.entries(raw).filter(([k,v])=>validKeys.has(k)&&['done','no','na'].includes(v)));
+}
+try{
+  const raw=localStorage.getItem(STORE);
+  if(raw){
+    const obj=JSON.parse(raw);
+    marks=sanitize(obj.marks);
+    last=typeof obj.savedAt==='string'?obj.savedAt:'';
+  }
+  localStorage.setItem(STORE,JSON.stringify({version:1,marks,savedAt:last}));
+}catch(e){
+  storageOK=false;
+  warn('自動保存を利用できません。バックアップを保存してから閉じてください。');
+}
+function save(){
+  last=new Date().toISOString();
+  try{
+    localStorage.setItem(STORE,JSON.stringify({version:1,marks,savedAt:last}));
+    storageOK=true;
+    warning.hidden=true;
+  }catch(e){
+    storageOK=false;
+    warn('自動保存できません。バックアップを保存してください。');
+  }
+  $('lastSave').textContent=(storageOK?'自動保存：':'保存未完了：')+new Date(last).toLocaleString('ja-JP');
+}
+function current(){return groups[+$('category').value].items[+$('item').value]}
+function stats(list){
+  let total=0,done=0,no=0,na=0;
+  for(const it of list){
+    for(let lv=1;lv<=100;lv++){
+      for(const t of it.types){
+        total++;
+        const v=marks[key(it,lv,t)];
+        if(v==='done')done++;
+        else if(v==='no')no++;
+        else if(v==='na')na++;
+      }
+    }
+  }
+  return{total:total-na,done,no,na,unknown:total-na-done-no};
+}
+function percent(s){return s.total?s.done/s.total*100:0}
+function fmt(n){return n.toLocaleString('ja-JP')}
+function renderStats(){
+  const a=stats(items),b=stats([current()]);
+  $('totalPercent').textContent=percent(a).toFixed(1)+'%';
+  $('totalBar').style.width=percent(a)+'%';
+  $('totalCount').textContent=`${fmt(a.done)} / ${fmt(a.total)} 枠　未確認 ${fmt(a.unknown)}`;
+  $('itemTitle').textContent=current().name;
+  $('itemProgress').textContent=`${b.done} / ${b.total}（${percent(b).toFixed(1)}%）`;
+  $('itemBar').style.width=percent(b)+'%';
+  $('itemCounts').textContent=`未達成確認 ${b.no}　未確認 ${b.unknown}　対象外 ${b.na}`;
+}
+function option(sel,value,text){const o=document.createElement('option');o.value=value;o.textContent=text;sel.append(o)}
+function fillItems(){
+  const sel=$('item');
+  sel.replaceChildren();
+  groups[+$('category').value].items.forEach((it,i)=>option(sel,i,it.name));
+  filter='all';
+  page=0;
+  render();
+}
+function rows(){
+  const it=current();
+  return Array.from({length:100},(_,i)=>i+1).filter(lv=>{
+    const v=t=>marks[key(it,lv,t)];
+    return filter==='all'
+      ||(filter==='missing'&&it.types.some(t=>!['done','na'].includes(v(t))))
+      ||(filter==='unknown'&&it.types.some(t=>!v(t)))
+      ||(filter==='big'&&it.types.includes('BIG')&&!['done','na'].includes(v('BIG')));
+  });
+}
+function render(){
+  const it=current(),list=rows(),pages=Math.max(1,Math.ceil(list.length/15));
+  page=Math.min(page,pages-1);
+  $('filters').querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('active',b.dataset.filter===filter);
+    if(b.dataset.filter==='big')b.disabled=!it.types.includes('BIG');
+  });
+  $('page').replaceChildren();
+  for(let i=0;i<pages;i++){
+    const a=list[i*15],b=list[Math.min(list.length-1,i*15+14)];
+    option($('page'),i,a?`Lv${a}～${b}`:'なし');
+  }
+  $('page').value=page;
+  $('prev').disabled=page===0;
+  $('next').disabled=page>=pages-1;
+  $('head').replaceChildren();
+  const tr=document.createElement('tr');
+  for(const t of ['Lv',...it.types]){const th=document.createElement('th');th.textContent=t;tr.append(th)}
+  $('head').append(tr);
+  $('body').replaceChildren();
+  for(const lv of list.slice(page*15,page*15+15)){
+    const row=document.createElement('tr'),td=document.createElement('td');
+    td.textContent=lv;row.append(td);
+    for(const type of it.types){
+      const k=key(it,lv,type),v=marks[k],cell=document.createElement('td'),b=document.createElement('button');
+      b.textContent=({done:'○',no:'×',na:'－'})[v]||'・';
+      b.className=v?'mark-'+v:'';
+      b.setAttribute('aria-label',`${it.name} Lv${lv} ${type} ${b.textContent}`);
+      b.onclick=()=>{
+        const old=marks[k],mode=$('mode').value,next=mode==='clear'||old===mode?undefined:mode;
+        undo={k,old};
+        if(next)marks[k]=next; else delete marks[k];
+        save();
+        $('notice').textContent=`${it.name} Lv${lv} ${type}：${next?({done:'達成',no:'未達成',na:'対象外'})[next]:'解除'}`;
+        render();
+      };
+      cell.append(b);row.append(cell);
+    }
+    $('body').append(row);
+  }
+  $('empty').hidden=list.length>0;
+  $('undo').disabled=!undo;
+  renderStats();
+}
+
+groups.forEach((g,i)=>option($('category'),i,g.name));
+$('category').onchange=fillItems;
+$('item').onchange=()=>{filter='all';page=0;render()};
+$('filters').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){filter=b.dataset.filter;page=0;render()}};
+$('page').onchange=()=>{page=+$('page').value;render()};
+$('prev').onclick=()=>{page--;render()};
+$('next').onclick=()=>{page++;render()};
+$('undo').onclick=()=>{if(!undo)return;const {k,old}=undo;if(old)marks[k]=old;else delete marks[k];undo=null;save();$('notice').textContent='直前の入力を取り消しました';render()};
+$('backup').onclick=()=>{
+  const plannerBackup=loadPlanner();
+  const blob=new Blob([JSON.stringify({app:'coloste-shipping',version:2,savedAt:last,marks,planner:plannerBackup},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;
+  a.download='coloste-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+$('restore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{
+    const obj=JSON.parse(await file.text());
+    if(obj.app!=='coloste-shipping' || ![1,2].includes(obj.version))throw new Error();
+    const next=sanitize(obj.marks);
+    if(confirm('現在の記録をバックアップの内容で上書きしますか？')){
+      marks=next;undo=null;save();
+      if(obj.version>=2 && obj.planner)savePlanner(obj.planner,false);
+      render();
+      renderPlanner();
+      $('notice').textContent='バックアップを復元しました';
+    }
+  }catch(err){alert('このアプリのバックアップファイルを選択してください。')}
+  e.target.value='';
+};
+if(last)$('lastSave').textContent='最終記録：'+new Date(last).toLocaleString('ja-JP');
+fillItems();
+
+/* ---------- BIG栽培予定表 ---------- */
+const cropPresets={
+  '春':[['カブ',4],['ジャガイモ',6],['キュウリ',9],['イチゴ',8],['キャベツ',14],['自由設定',null]],
+  '夏':[['トマト',9],['トウモロコシ',13],['タマネギ',7],['カボチャ',13],['パイナップル',20],['自由設定',null]],
+  '秋':[['ナス',9],['ニンジン',7],['サツマイモ',5],['ホウレンソウ',6],['ピーマン',7],['自由設定',null]],
+  '冬':[['自由設定',null]]
+};
+const plannerDefault={
+  season:'春',crop:'カブ',growth:4,start:1,
+  ranch:true,spring:true,mineUse:true,mineParts:1,vacantUse:true,vacantParts:1,
+  checked:{},generatedAt:''
+};
+let planner=loadPlanner();
+let planResult={days:{},counts:{},total:0,overlaps:0,slots:[]};
+
+function loadPlanner(){
+  try{
+    const raw=localStorage.getItem(PLAN_STORE);
+    if(!raw)return structuredClone(plannerDefault);
+    const obj=JSON.parse(raw);
+    return {
+      season:['春','夏','秋','冬'].includes(obj.season)?obj.season:'春',
+      crop:typeof obj.crop==='string'?obj.crop:'カブ',
+      growth:Math.max(1,Math.min(30,parseInt(obj.growth||4,10))),
+      start:Math.max(1,Math.min(30,parseInt(obj.start||1,10))),
+      ranch:!!obj.ranch,
+      spring:!!obj.spring,
+      mineUse:obj.mineUse!==false,
+      mineParts:[1,2].includes(+obj.mineParts)?+obj.mineParts:1,
+      vacantUse:obj.vacantUse!==false,
+      vacantParts:[1,2,3,4].includes(+obj.vacantParts)?+obj.vacantParts:1,
+      checked:obj.checked&&typeof obj.checked==='object'?obj.checked:{},
+      generatedAt:typeof obj.generatedAt==='string'?obj.generatedAt:''
+    };
+  }catch(e){
+    return structuredClone(plannerDefault);
+  }
+}
+function savePlanner(next=planner,announce=true){
+  planner=next;
+  planner.generatedAt=new Date().toISOString();
+  try{localStorage.setItem(PLAN_STORE,JSON.stringify(planner));}catch(e){}
+  if(announce)$('planStatus').textContent='BIG栽培予定表を保存しました';
+}
+function fillPlanSeasons(){
+  $('planSeason').replaceChildren();
+  ['春','夏','秋','冬'].forEach(s=>option($('planSeason'),s,s));
+  $('planSeason').value=planner.season;
+}
+function fillPlanCrops(resetToFirst=false){
+  const sel=$('planCrop');
+  sel.replaceChildren();
+  const list=cropPresets[planner.season]||[['自由設定',null]];
+  list.forEach(([name])=>option(sel,name,name));
+  if(resetToFirst || !list.some(([name])=>name===planner.crop))planner.crop=list[0][0];
+  sel.value=planner.crop;
+  const found=list.find(([name])=>name===planner.crop);
+  if(found && found[1])planner.growth=found[1];
+  $('planGrowth').value=planner.growth;
+}
+function syncPlannerControls(){
+  fillPlanSeasons();
+  fillPlanCrops();
+  $('planStart').value=planner.start;
+  $('areaRanch').checked=planner.ranch;
+  $('areaSpring').checked=planner.spring;
+  $('areaMineUse').checked=planner.mineUse;
+  $('areaMineParts').value=planner.mineParts;
+  $('areaMineParts').disabled=!planner.mineUse;
+  $('areaVacantUse').checked=planner.vacantUse;
+  $('areaVacantParts').value=planner.vacantParts;
+  $('areaVacantParts').disabled=!planner.vacantUse;
+}
+function buildSlots(conf){
+  const base=Math.max(1,parseInt(conf.growth,10)||1);
+  const slots=[];
+  if(conf.ranch)slots.push({name:'牧場',growth:Math.max(1,base+0),order:1});
+  if(conf.spring)slots.push({name:'泉',growth:Math.max(1,base-1),order:2});
+  if(conf.mineUse){
+    if(conf.mineParts===2){
+      slots.push({name:'採掘左',growth:Math.max(1,base-1),order:3});
+      slots.push({name:'採掘右',growth:Math.max(1,base-1),order:4});
+    }else{
+      slots.push({name:'採掘',growth:Math.max(1,base-1),order:3});
+    }
+  }
+  if(conf.vacantUse){
+    for(let i=1;i<=conf.vacantParts;i++){
+      slots.push({name:conf.vacantParts===1?'空き地':`空き地${i}`,growth:Math.max(1,base+1),order:10+i});
+    }
+  }
+  return slots;
+}
+function generatePlan(conf){
+  const slots=buildSlots(conf).map(s=>({...s,next:Math.max(conf.start,1)+s.growth,bigs:[]}));
+  const usedBigDays=new Set();
+  while(true){
+    let best=null;
+    for(const slot of slots){
+      let day=slot.next;
+      while(usedBigDays.has(day) && day<=30)day++;
+      if(day>30)continue;
+      if(!best || day<best.day || (day===best.day && slot.growth<best.slot.growth) || (day===best.day && slot.growth===best.slot.growth && slot.order<best.slot.order)){
+        best={slot,day};
+      }
+    }
+    if(!best)break;
+    best.slot.bigs.push(best.day);
+    usedBigDays.add(best.day);
+    best.slot.next=best.day+best.slot.growth+1;
+  }
+  const dayMap={};
+  for(let i=1;i<=30;i++)dayMap[i]=[];
+  const counts={};
+  slots.forEach(slot=>{
+    counts[slot.name]=slot.bigs.length;
+    slot.bigs.forEach((matureDay,idx)=>{
+      dayMap[matureDay].push({type:'big',label:`${slot.name}：BIG確認`,area:slot.name});
+      const plantDay=matureDay-slot.growth;
+      if(plantDay>=conf.start && plantDay>=1 && plantDay<=30){
+        dayMap[plantDay].push({type:idx===0?'sow':'replant',label:`${slot.name}：${idx===0?'種まき':'刈り取り・種まき'}`,area:slot.name});
+      }
+    });
+  });
+  Object.values(dayMap).forEach(list=>list.sort((a,b)=>({big:1,replant:2,sow:3}[a.type]-{big:1,replant:2,sow:3}[b.type]||a.area.localeCompare(b.area,'ja'))));
+  return {days:dayMap,counts,total:[...usedBigDays].length,overlaps:0,slots};
+}
+function plannerConfigFromUI(){
+  planner.season=$('planSeason').value;
+  planner.crop=$('planCrop').value;
+  planner.growth=Math.max(1,Math.min(30,parseInt($('planGrowth').value||1,10)));
+  planner.start=Math.max(1,Math.min(30,parseInt($('planStart').value||1,10)));
+  planner.ranch=$('areaRanch').checked;
+  planner.spring=$('areaSpring').checked;
+  planner.mineUse=$('areaMineUse').checked;
+  planner.mineParts=+$('areaMineParts').value;
+  planner.vacantUse=$('areaVacantUse').checked;
+  planner.vacantParts=+$('areaVacantParts').value;
+  return planner;
+}
+function renderPlanner(){
+  syncPlannerControls();
+  planResult=generatePlan(planner);
+  $('planBigCount').textContent=planResult.total+'回';
+  $('planOverlapCount').textContent=planResult.overlaps+'回';
+  $('planSlotCount').textContent=planResult.slots.length+'枠';
+  if(planResult.slots.length===0){
+    $('planAreaCounts').textContent='使用エリアが選ばれていません。少なくとも1つは栽培枠を選んでください。';
+  }else{
+    const areaText=Object.entries(planResult.counts).map(([name,count])=>`${name} ${count}回`).join(' ／ ');
+    $('planAreaCounts').innerHTML=`<strong>エリア別BIG判定回数</strong><br>${areaText}`;
+  }
+  const wrap=$('planCalendar');
+  wrap.replaceChildren();
+  for(let day=1;day<=30;day++){
+    const cell=document.createElement('div');
+    const tasks=planResult.days[day]||[];
+    const isDone=!!planner.checked[day];
+    cell.className='dayCell'+(tasks.length?'':' noTask')+(isDone?' doneDay':'');
+    cell.dataset.day=day;
+    const num=document.createElement('div');
+    num.className='dayNum';
+    num.textContent=day;
+    cell.append(num);
+    const list=document.createElement('div');
+    list.className='taskList';
+    tasks.forEach(task=>{
+      const tag=document.createElement('div');
+      tag.className='taskTag task-'+task.type;
+      tag.textContent=task.label;
+      list.append(tag);
+    });
+    cell.append(list);
+    if(tasks.length){
+      cell.title=`${day}日の作業完了を切り替え`;
+      cell.onclick=()=>{
+        if(planner.checked[day])delete planner.checked[day];
+        else planner.checked[day]=true;
+        savePlanner(planner,false);
+        renderPlanner();
+        $('planStatus').textContent=`${day}日の完了チェックを${planner.checked[day]?'付けました':'外しました'}`;
+      };
+    }
+    wrap.append(cell);
+  }
+}
+
+fillPlanSeasons();
+fillPlanCrops();
+syncPlannerControls();
+renderPlanner();
+
+$('planSeason').onchange=()=>{planner.season=$('planSeason').value;fillPlanCrops(true);plannerConfigFromUI();savePlanner(planner,false);renderPlanner();};
+$('planCrop').onchange=()=>{
+  planner.crop=$('planCrop').value;
+  const found=(cropPresets[planner.season]||[]).find(([name])=>name===planner.crop);
+  if(found && found[1]){$('planGrowth').value=found[1];planner.growth=found[1];}
+  plannerConfigFromUI();savePlanner(planner,false);renderPlanner();
+};
+$('planGrowth').onchange=()=>{plannerConfigFromUI();savePlanner(planner,false);renderPlanner();};
+$('planStart').onchange=()=>{plannerConfigFromUI();savePlanner(planner,false);renderPlanner();};
+['areaRanch','areaSpring','areaMineUse','areaVacantUse'].forEach(id=>$(id).onchange=()=>{
+  $('areaMineParts').disabled=!$('areaMineUse').checked;
+  $('areaVacantParts').disabled=!$('areaVacantUse').checked;
+  plannerConfigFromUI();savePlanner(planner,false);renderPlanner();
+});
+$('areaMineParts').onchange=()=>{plannerConfigFromUI();savePlanner(planner,false);renderPlanner();};
+$('areaVacantParts').onchange=()=>{plannerConfigFromUI();savePlanner(planner,false);renderPlanner();};
+$('planGenerate').onclick=()=>{
+  plannerConfigFromUI();
+  planner.checked={};
+  savePlanner(planner,false);
+  renderPlanner();
+  $('planStatus').textContent='BIG栽培予定表を作成しました';
+};
+$('planReset').onclick=()=>{
+  if(!confirm('BIG栽培予定表の設定を初期状態に戻しますか？'))return;
+  planner=structuredClone(plannerDefault);
+  savePlanner(planner,false);
+  renderPlanner();
+  $('planStatus').textContent='BIG栽培予定表を初期化しました';
+};
+$('planClearChecks').onclick=()=>{
+  planner.checked={};
+  savePlanner(planner,false);
+  renderPlanner();
+  $('planStatus').textContent='完了チェックをすべて解除しました';
+};
+
+/* ---------- 画面切替 ---------- */
+let currentView='shipping';
+function switchView(view){
+  currentView=view;
+  $('shippingView').classList.toggle('hidden',view!=='shipping');
+  $('plannerView').classList.toggle('hidden',view!=='planner');
+  $('viewTabs').querySelectorAll('button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view));
+}
+$('viewTabs').onclick=e=>{const btn=e.target.closest('button');if(btn)switchView(btn.dataset.view)};
+
+/* ---------- Service Worker ---------- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
