@@ -108,6 +108,46 @@
       .dayCell{min-height:82px;padding:4px}
       .taskTag{font-size:9px}
     }
+
+    /* v1.3: compact calendar and planner controls */
+    #plannerView .calendarSection{padding:10px 8px}
+    #plannerView .calendarGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:stretch}
+    #plannerView .dayCell{min-width:0;min-height:66px;padding:4px 3px;border-radius:6px;overflow:hidden}
+    #plannerView .dayNum{font-size:12px;line-height:1.15;margin-bottom:3px}
+    #plannerView .taskList{gap:2px}
+    #plannerView .taskTag{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:3px;row-gap:0;min-width:0;padding:3px 1px;border-radius:4px;text-align:center;font-size:11px;line-height:1.16}
+    #plannerView .taskArea,#plannerView .taskAction{white-space:nowrap;display:block}
+    #plannerView .task-big{background:#f6cdce;color:#8a2026;font-weight:750}
+    #plannerView .doneDay::after{top:3px;right:3px;font-size:10px;padding:0 3px}
+    #plannerView .calLegend{gap:6px 9px;font-size:11px;margin-top:7px}
+    #plannerView .miniStatWrap{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 7px}
+    #plannerView .miniStat{padding:6px}
+    #plannerView .miniStat strong{font-size:10px;line-height:1.25}
+    #plannerView .miniStat span{font-size:18px}
+    #plannerView .planHint{margin:6px 0 0}
+    @media(max-width:560px){
+      #plannerView section{padding:9px;margin-bottom:8px}
+      #plannerView .row{flex-direction:row;gap:6px}
+      #plannerView .areaGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+      #plannerView .areaCard{padding:6px;border-radius:8px}
+      #plannerView .areaCard .head label{font-size:12px}
+      #plannerView .areaCard small{font-size:11px;margin-top:3px}
+      #plannerView label{margin:4px 0 3px;font-size:12px}
+      #plannerView select,#plannerView input[type=number]{min-height:38px;padding:5px;font-size:13px}
+      #plannerView .planBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+      #plannerView .planBtns button{font-size:11px;padding:5px 2px;min-height:40px}
+      #plannerView .calendarSection{padding:8px 4px}
+      #plannerView .calendarGrid{gap:3px}
+      #plannerView .dayCell{min-height:56px;padding:3px 1px}
+      #plannerView .dayNum{padding-left:2px;font-size:11px}
+      #plannerView .taskTag{flex-direction:column;flex-wrap:nowrap;padding:2px 0;font-size:10px;line-height:1.12;gap:0}
+      #plannerView .taskArea{font-weight:600}
+      #plannerView .taskAction{font-size:10px}
+    }
+    @media(max-width:350px){
+      #plannerView .taskTag,#plannerView .taskAction{font-size:9px}
+      #plannerView .calendarGrid{gap:2px}
+    }
   </style>
 </head>
 <body>
@@ -228,7 +268,7 @@
           <small>成長差 −1日</small>
         </div>
         <div class="areaCard">
-          <div class="head"><label><input type="checkbox" id="areaVacantUse" checked>空き地エリア</label></div>
+          <div class="head"><label><input type="checkbox" id="areaVacantUse" checked>空地エリア</label></div>
           <label for="areaVacantParts">分割数</label>
           <select id="areaVacantParts">
             <option value="1">1枠</option>
@@ -258,21 +298,21 @@
       <p class="muted planHint">設定と作業完了チェックはこの端末に自動保存されます。日付マスを押すと、その日の作業完了チェックができます。</p>
     </section>
 
-    <section>
+    <section class="calendarSection">
       <h3>1日〜30日の予定表</h3>
       <div class="calendarWrap">
         <div class="calendarGrid" id="planCalendar"></div>
       </div>
       <div class="calLegend">
-        <span class="l-sow">種まき</span>
+        <span class="l-sow">種蒔</span>
         <span class="l-big">BIG確認</span>
-        <span class="l-replant">刈り取り・種まき</span>
+        <span class="l-replant">刈取・種蒔（同日）</span>
       </div>
       <p class="muted">同じ日にBIG確認は1枠までになるよう、自動で日程をずらして作成します。</p>
     </section>
   </div>
 
-  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.2</footer>
+  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.3</footer>
 </main>
 
 <script>
@@ -551,7 +591,7 @@ function buildSlots(conf){
   }
   if(conf.vacantUse){
     for(let i=1;i<=conf.vacantParts;i++){
-      slots.push({name:conf.vacantParts===1?'空き地':`空き地${i}`,growth:Math.max(1,base+1),order:10+i});
+      slots.push({name:conf.vacantParts===1?'空地':`空地${i}`,growth:Math.max(1,base+1),order:10+i});
     }
   }
   return slots;
@@ -583,7 +623,7 @@ function generatePlan(conf){
       dayMap[matureDay].push({type:'big',label:`${slot.name}：BIG確認`,area:slot.name});
       const plantDay=matureDay-slot.growth;
       if(plantDay>=conf.start && plantDay>=1 && plantDay<=30){
-        dayMap[plantDay].push({type:idx===0?'sow':'replant',label:`${slot.name}：${idx===0?'種まき':'刈り取り・種まき'}`,area:slot.name});
+        dayMap[plantDay].push({type:idx===0?'sow':'replant',label:`${slot.name}：${idx===0?'種蒔':'刈取・種蒔'}`,area:slot.name});
       }
     });
   });
@@ -632,7 +672,14 @@ function renderPlanner(){
     tasks.forEach(task=>{
       const tag=document.createElement('div');
       tag.className='taskTag task-'+task.type;
-      tag.textContent=task.label;
+      const area=document.createElement('span');
+      area.className='taskArea';area.textContent=task.area;
+      const action=document.createElement('span');
+      action.className='taskAction';
+      action.textContent=({sow:'種蒔',big:'BIG',replant:'刈取'})[task.type];
+      tag.append(area,action);
+      tag.title=task.label;
+      tag.setAttribute('aria-label',task.label);
       list.append(tag);
     });
     cell.append(list);
