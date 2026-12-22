@@ -174,6 +174,20 @@
     .voiceHistoryRow{font-size:13px;border-bottom:1px solid #dce5da;padding:8px 0;overflow-wrap:anywhere}
     .voiceHistoryRow strong{display:block;margin-bottom:4px}
     #voiceHistoryList{max-height:260px;overflow:auto}
+
+    #voiceDialog [hidden]{display:none!important}
+    #voiceDialog .listenSettings{border:1px solid #cbd9cc;border-radius:12px;padding:10px;margin:10px 0;background:#eef5ed}
+    #voiceDialog input[type=text]{width:100%;font:inherit;min-height:40px;border:1px solid #b8c8ba;border-radius:8px;padding:8px;background:white;color:#253a30}
+    #voiceDialog.standby{width:100%;max-width:none;height:100%;max-height:none;margin:0;inset:0;border:0;border-radius:0;padding:0;background:#f4f6f0;overflow:auto}
+    #voiceDialog.standby.black{background:#000;color:#888;box-shadow:none;color-scheme:dark}
+    #voiceDialog.standby::backdrop{background:#000}
+    #voiceStandbyPanel{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:15px;padding:24px 20px max(24px,env(safe-area-inset-bottom))}
+    #voiceStandbyPanel h2{font-size:20px}
+    #voiceStandbyPanel p{margin:0;max-width:340px;font-size:13px;line-height:1.6}
+    #voiceDialog.black #voiceStandbyPanel button{background:#080808;color:#aaa;border-color:#363636;min-height:44px}
+    #voiceDialog.black #voiceStandbyPanel .muted{color:#888}
+    #voiceStandbyPanel .standbyControls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:15px}
+    #voiceActiveBanner{border:1px solid #b7d3b9;background:#e4f1e4;border-radius:10px;padding:9px;margin:8px 0;font-size:13px}
   </style>
 </head>
 <body>
@@ -339,14 +353,39 @@
     </section>
   </div>
 
-  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.6</footer>
+  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.7</footer>
 </main>
 
 <button type="button" class="voiceFab" id="voiceFab" aria-label="音声で出荷登録" title="音声で出荷登録">🎙</button>
 <dialog id="voiceDialog" aria-labelledby="voiceTitle">
+  <div id="voiceStandbyPanel" hidden>
+    <div style="font-size:28px" aria-hidden="true">◉</div>
+    <h2 id="standbyTitle">コロ助 待機中</h2>
+    <p id="standbyCall">「ねえ、コロ助」と呼んでください。</p>
+    <p id="standbyMic" role="status">マイク準備中…</p>
+    <p id="standbyLock" class="muted"></p>
+    <div class="standbyControls"><button type="button" id="standbyWake">画面を戻す・話す</button><button type="button" id="standbyStop">待機終了</button></div>
+    <p class="muted">待機中もマイクを使用します。画面を閉じると停止します。</p>
+  </div>
+  <div id="voiceNormalPanel">
   <div class="voiceRow" style="justify-content:space-between;margin-top:0"><h2 id="voiceTitle">🎙 音声出荷登録</h2><button type="button" id="voiceClose" aria-label="閉じる">閉じる</button></div>
   <p class="muted">どの品目でも登録できます。例：カブのレベル60、ビッグ収穫したよ。</p>
   <div class="voiceRow"><button type="button" class="primary" id="voiceListen">🎙 話す</button><button type="button" id="voiceUndo">直前の音声登録を取消</button></div>
+  <div id="voiceActiveBanner" hidden><strong>連続登録モード</strong><div id="activeHint">続けて話せます。「ありがとう」で待機へ。</div><div class="voiceRow"><button type="button" id="activeReturn">待機に戻る</button><button type="button" id="activeStop">音声待機を終了</button></div></div>
+  <div id="voiceStandbySettings" class="listenSettings">
+    <button type="button" class="primary" id="standbyStart" style="width:100%">🌙 コロ助の音声待機を開始</button>
+    <p class="muted">最初に1回押すと、呼びかけを待ちます。マイクは継続して使い、音声がブラウザの認識サービスに送られる場合があります。</p>
+    <details><summary>音声待機の設定</summary>
+      <label for="listenWord">呼び出し名・呼び出しワード</label><input type="text" id="listenWord" maxlength="30" value="コロ助">
+      <label class="voiceToggle"><input type="checkbox" id="listenBlack" checked>省電力ブラック画面</label>
+      <label class="voiceToggle"><input type="checkbox" id="listenKeep" checked>画面の自動消灯を防止する</label>
+      <label for="listenIdle">会話が途切れたら待機に戻る</label><select id="listenIdle"><option value="20">20秒</option><option value="45" selected>45秒</option><option value="90">90秒</option><option value="180">3分</option><option value="0">自動で戻らない</option></select>
+      <label for="listenLimit">音声待機を完全に終了する時間（開始から）</label><select id="listenLimit"><option value="15">15分</option><option value="30">30分</option><option value="60" selected>1時間</option><option value="120">2時間</option><option value="0">時間制限なし</option></select>
+      <label for="listenGreeting">呼びかけへの返事</label><input type="text" id="listenGreeting" maxlength="60" value="はい、どうぞ！">
+      <label for="listenFarewell">待機に戻るときの返事</label><input type="text" id="listenFarewell" maxlength="60" value="お疲れさまです！ また呼んでくださいね。">
+      <p class="muted">黒画面は実際の消灯ではありません。液晶では節電効果が小さいことがあります。連続認識・画面消灯防止は端末依存です。</p>
+    </details>
+  </div>
   <label for="voiceText">認識文・文字入力（修正もできます）</label><textarea id="voiceText" rows="2" placeholder="カブ60ビッグ、牛乳Lレベル2など"></textarea>
   <div class="voiceRow"><button type="button" id="voiceTextSubmit">入力した文で登録</button></div>
   <div class="voiceBox" aria-live="polite"><div class="muted">認識した文章</div><div id="voiceRecognized">まだ入力されていません。</div><div id="voicePreview"></div><div id="voiceStatus">マイクを押して話してください。</div></div>
@@ -355,6 +394,7 @@
   <label class="voiceToggle"><input type="checkbox" id="voiceAskOn">登録前に毎回確認する</label>
   <details><summary>音声登録履歴（直近100件）</summary><div id="voiceHistoryList" class="voiceBox"></div></details>
   <details style="margin-top:10px"><summary>使い方・注意事項</summary><p>「カブ60から65までビッグ」「カブ70ノーマルと缶詰」「カブ80全部」「牛乳Lサイズのレベル2出荷」など。「株」や「蕪」はカブとして認識します。レベルは必ず指定してください。種別の省略はNORMAL、サイズがある品目はS・M・Lを明示してください。複数品目は「と」で区切って、それぞれのレベルを指定します。</p><p>「さっきの取り消し」で直前の音声登録を一括取消。「ごめん、レベル61だった」で単一品目・単一レベルの直前登録を訂正できます（確認後に確定）。既に済んでいた記録は取消時にも保持します。</p><p>ブラウザ標準の日本語音声認識を使用します。機種・ブラウザ設定によりマイク許可とインターネット接続が必要です。ブラウザの音声サービスに音声が送信される場合があります。利用できない場合は文字入力またはキーボードの音声入力を使えます。音声登録履歴は端末内に保存します。</p></details>
+  </div>
 </dialog>
 
 
@@ -794,7 +834,7 @@ function switchView(view){
 }
 $('viewTabs').onclick=e=>{const btn=e.target.closest('button');if(btn)switchView(btn.dataset.view)};
 
-/* ---------- 音声出荷登録 v1.6（出荷・予定表の保存キーは変更しない） ---------- */
+/* ---------- 音声出荷登録 v1.7（出荷・予定表の保存キーは変更しない） ---------- */
 const VOICE_STORE='coloste-voice-v1';
 const normVoice=s=>String(s).normalize('NFKC').toUpperCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s+/g,'').replace(/LEVEL|れべる|LV\.?/g,'LV');
 const voiceAliases={
@@ -871,7 +911,11 @@ const voiceDefault=()=>({speak:true,confirm:false,history:[],lastTx:null});
 let voiceState=voiceDefault(),pendingVoice=null,recognition=null;
 try{const obj=JSON.parse(localStorage.getItem(VOICE_STORE)||'null');if(obj&&typeof obj==='object'){voiceState.speak=obj.speak!==false;voiceState.confirm=obj.confirm===true;voiceState.history=Array.isArray(obj.history)?obj.history.slice(0,100):[];if(obj.lastTx&&Array.isArray(obj.lastTx.changes)&&obj.lastTx.changes.every(c=>validKeys.has(c.k)&&[null,'done','no','na'].includes(c.before)&&[null,'done','no','na'].includes(c.after)))voiceState.lastTx=obj.lastTx;}}catch(e){}
 function persistVoice(){try{localStorage.setItem(VOICE_STORE,JSON.stringify(voiceState));return true;}catch(e){$('voiceStatus').textContent+='（音声履歴の保存に失敗しました）';return false;}}
-function voiceSpeak(s){if(!voiceState.speak||!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';window.speechSynthesis.speak(u);}catch(e){}}
+function voiceSpeak(s){
+  if(listenMode!=='off'){listenSpeak(s);return;}
+  if(!s||!voiceState.speak||!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))return;
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';window.speechSynthesis.speak(u);}catch(e){}
+}
 const typeJP={NORMAL:'ノーマル',BIG:'ビッグ',CAN:'缶詰'};
 function targetSummary(ts,spoken=false){const map=new Map();for(const t of ts||[]){const k=t.name+'|'+t.type;if(!map.has(k))map.set(k,{name:t.name,type:t.type,levels:[]});map.get(k).levels.push(t.lv);}return [...map.values()].map(t=>{const n=[...new Set(t.levels)].sort((a,b)=>a-b);let ranges=[];for(let i=0;i<n.length;){let j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;ranges.push(n[i]===n[j]?String(n[i]):`${n[i]}${spoken?'から':'～'}${n[j]}`);i=j+1;}return `${t.name} ${spoken?'レベル':'Lv'}${ranges.join('、')} ${spoken?typeJP[t.type]:t.type}`;}).join('、');}
 function voiceStatus(s,read=s){$('voiceStatus').textContent=s;voiceSpeak(read);}
@@ -892,9 +936,57 @@ function undoVoice(raw='取り消しボタン'){clearPending();const tx=voiceSta
 function correctVoice(level,raw){const tx=voiceState.lastTx;if(!txMatches(tx)||!tx.correctable||!Array.isArray(tx.targets)||new Set(tx.targets.map(t=>t.name+'|'+t.lv)).size!==1){voiceStatus('訂正できる単一品目・単一レベルの直前登録がありません。取り消してから登録し直してください。');voiceLog(raw,[],'訂正不可');return;}const ts=tx.targets.map(t=>{const it=items.find(x=>x.name===t.name);return {name:t.name,lv:level,type:t.type,k:key(it,level,t.type)};});if(ts.every((t,i)=>t.k===tx.targets[i].k)){voiceStatus('そのレベルは既に登録されています。');return;}pendingVoice={kind:'correction',raw,ts,tx};$('voiceConfirmArea').hidden=false;$('voicePreview').textContent=`訂正：${targetSummary(tx.targets)} → ${targetSummary(ts)}`;voiceStatus('訂正内容を確認してください。はい、で確定できます。');}
 function acceptVoice(){const p=pendingVoice;if(!p){voiceStatus('確認待ちの登録はありません。');return;}clearPending();if(p.kind==='register'){registerVoice(p.ts,p.raw);return;}if(!txMatches(p.tx)||voiceState.lastTx!==p.tx){voiceStatus('記録が変更されたため訂正を中止しました。');return;}const desired=new Map(p.tx.changes.map(c=>[c.k,c.before]));for(const t of p.ts)desired.set(t.k,'done');const changes=[...desired].map(([k,after])=>({k,before:valueAt(k),after})).filter(c=>c.before!==c.after);if(!applyVoiceChanges(changes)){voiceStatus('保存できなかったため訂正を中止しました。');return;}voiceState.lastTx=changes.length?{changes,targets:p.ts,correctable:false}:null;voiceStatus(`訂正しました：${targetSummary(p.ts)}`,`${targetSummary(p.ts,true)}に訂正しました。`);voiceLog(p.raw,p.ts,'訂正');}
 function processVoice(raw,confidence=null){$('voiceText').value=raw;$('voiceRecognized').textContent=raw;$('voicePreview').textContent='';const result=parseVoice(raw);if(result.command==='confirm'){acceptVoice();return;}if(result.command==='cancel'){clearPending();voiceStatus('確認をキャンセルしました。');return;}clearPending();if(result.error){voiceStatus(result.error+' 登録していません。','内容を特定できませんでした。登録していません。');voiceLog(raw,[],'要確認：'+result.error);return;}if(result.command==='undo'){undoVoice(raw);return;}if(result.command==='correct'){correctVoice(result.level,raw);return;}const ts=result.targets;$('voicePreview').textContent=targetSummary(ts);if(voiceState.confirm||(confidence!==null&&confidence>0&&confidence<0.65)||ts.length>30||ts.some(t=>marks[t.k]==='na')){pendingVoice={kind:'register',raw,ts};$('voiceConfirmArea').hidden=false;voiceStatus('登録内容を確認してください。「はい」または確定ボタンで登録します。');return;}registerVoice(ts,raw);}
-function startVoice(){if(recognition)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceStatus('この環境ではマイク音声認識が使えません。文字入力またはキーボードのマイクを利用してください。','');return;}try{if('speechSynthesis'in window)window.speechSynthesis.cancel();const r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;let result=null,errored=false;r.onstart=()=>{$('voiceListen').textContent='聞き取り中…';$('voiceListen').disabled=true;$('voiceStatus').textContent='話してください。';};r.onresult=e=>{const x=e.results[e.resultIndex][0];result={text:x.transcript,confidence:typeof x.confidence==='number'?x.confidence:null};};r.onerror=e=>{errored=true;const why={'not-allowed':'マイクの許可を確認してください。','service-not-allowed':'音声認識サービスが利用できません。','network':'ネット接続を確認してください。','no-speech':'声が聞き取れませんでした。','audio-capture':'マイクを利用できません。','aborted':'聞き取りを中止しました。'};voiceStatus(why[e.error]||'音声認識に失敗しました。文字入力でも登録できます。','');};r.onend=()=>{if(recognition!==r)return;recognition=null;$('voiceListen').textContent='🎙 話す';$('voiceListen').disabled=false;if(result&&!errored&&$('voiceDialog').open)processVoice(result.text,result.confidence);};r.start();}catch(e){recognition=null;$('voiceListen').disabled=false;voiceStatus('音声認識を開始できません。Chromeのマイク許可やネット接続を確認してください。','');}}
+function startVoice(){if(listenMode!=='off'||recognition)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceStatus('この環境ではマイク音声認識が使えません。文字入力またはキーボードのマイクを利用してください。','');return;}try{if('speechSynthesis'in window)window.speechSynthesis.cancel();const r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;let result=null,errored=false;r.onstart=()=>{$('voiceListen').textContent='聞き取り中…';$('voiceListen').disabled=true;$('voiceStatus').textContent='話してください。';};r.onresult=e=>{const x=e.results[e.resultIndex][0];result={text:x.transcript,confidence:typeof x.confidence==='number'?x.confidence:null};};r.onerror=e=>{errored=true;const why={'not-allowed':'マイクの許可を確認してください。','service-not-allowed':'音声認識サービスが利用できません。','network':'ネット接続を確認してください。','no-speech':'声が聞き取れませんでした。','audio-capture':'マイクを利用できません。','aborted':'聞き取りを中止しました。'};voiceStatus(why[e.error]||'音声認識に失敗しました。文字入力でも登録できます。','');};r.onend=()=>{if(recognition!==r)return;recognition=null;$('voiceListen').textContent='🎙 話す';$('voiceListen').disabled=false;if(result&&!errored&&$('voiceDialog').open)processVoice(result.text,result.confidence);};r.start();}catch(e){recognition=null;$('voiceListen').disabled=false;voiceStatus('音声認識を開始できません。Chromeのマイク許可やネット接続を確認してください。','');}}
 function openVoice(start=false){if(!$('voiceDialog').open)$('voiceDialog').showModal();$('voiceSpeakOn').checked=voiceState.speak;$('voiceAskOn').checked=voiceState.confirm;renderVoiceHistory();if(start)startVoice();}
-$('voiceFab').onclick=()=>openVoice(true);$('voiceMenu').onclick=()=>openVoice(false);$('voiceListen').onclick=startVoice;$('voiceTextSubmit').onclick=()=>processVoice($('voiceText').value);$('voiceAccept').onclick=acceptVoice;$('voiceReject').onclick=()=>{clearPending();voiceStatus('登録をキャンセルしました。');};$('voiceUndo').onclick=()=>undoVoice();$('voiceClose').onclick=()=>$('voiceDialog').close();$('voiceDialog').addEventListener('close',()=>{if(recognition){const r=recognition;recognition=null;try{r.abort();}catch(e){}}$('voiceListen').disabled=false;$('voiceListen').textContent='🎙 話す';clearPending();});$('voiceSpeakOn').onchange=()=>{voiceState.speak=$('voiceSpeakOn').checked;if(!voiceState.speak&&'speechSynthesis'in window)window.speechSynthesis.cancel();persistVoice();};$('voiceAskOn').onchange=()=>{voiceState.confirm=$('voiceAskOn').checked;persistVoice();};renderVoiceHistory();
+/* ---------- コロ助・音声待機 v1.7 ---------- */
+const LISTEN_STORE='coloste-listen-v1';
+const listenDefaults={word:'コロ助',black:true,keep:true,idle:45,limit:60,greeting:'はい、どうぞ！',farewell:'お疲れさまです！ また呼んでくださいね。'};
+let listenPrefs={...listenDefaults};
+function cleanListenPrefs(raw){const o=raw||{};return {word:String(o.word||listenDefaults.word).trim().slice(0,30)||listenDefaults.word,black:o.black!==false,keep:o.keep!==false,idle:[0,20,45,90,180].includes(+o.idle)?+o.idle:45,limit:[0,15,30,60,120].includes(+o.limit)?+o.limit:60,greeting:typeof o.greeting==='string'?o.greeting.trim().slice(0,60):listenDefaults.greeting,farewell:typeof o.farewell==='string'?o.farewell.trim().slice(0,60):listenDefaults.farewell};}
+try{listenPrefs=cleanListenPrefs(JSON.parse(localStorage.getItem(LISTEN_STORE)||'null'));}catch(e){}
+let listenMode='off',listenEpoch=0,listenTimer=null,listenIdleTimer=null,listenLimitTimer=null,listenWatch=null,listenSpeechTimer=null,listenSpeaking=false,listenSpeechToken=0,listenErrors=0,wakeLock=null,wakeRequest=false;
+const callNorm=s=>normVoice(s).replace(/[、,。.!！?？・「」『』:：]/g,'').replace(/ー+$/g,'');
+function isWake(raw){const name=callNorm(listenPrefs.word),s=callNorm(raw);const names=name===callNorm('コロ助')?['コロ助','ころすけ','コロスケ','コロ介','コロ輔','コロ佑'].map(callNorm):[name];return names.some(n=>n&&['','ねえ','ねぇ','ね','おーい','おい','へい','HEY','OK','おーけー','おけ','はい'].some(p=>s===p+n));}
+function listenCommand(raw){const s=callNorm(raw).replace(/有難う|有り難う|有りがとう/g,'ありがとう');if(/^(?:音声(?:機能|入力|認識|待機)?(?:を)?終了|待機(?:を)?終了|待機(?:を)?停止|まいく(?:を)?停止|まいく(?:を)?切って|完全停止)(?:して|してください)?$/.test(s))return 'stop';if(/^(?:(?:ありがとう|ありがと)(?:ございます|ございました)?(?:待機(?:に)?戻って(?:ください)?|またあとで)?|待機(?:に)?戻って(?:ください)?|待機(?:に)?戻る|もういいよ|またあとで|おやすみ)$/.test(s))return 'return';return null;}
+function loadListenControls(){for(const [id,k] of [['listenWord','word'],['listenIdle','idle'],['listenLimit','limit'],['listenGreeting','greeting'],['listenFarewell','farewell']])$(id).value=listenPrefs[k];$('listenBlack').checked=listenPrefs.black;$('listenKeep').checked=listenPrefs.keep;}
+function saveListenControls(){listenPrefs=cleanListenPrefs({word:$('listenWord').value,black:$('listenBlack').checked,keep:$('listenKeep').checked,idle:$('listenIdle').value,limit:$('listenLimit').value,greeting:$('listenGreeting').value,farewell:$('listenFarewell').value});try{localStorage.setItem(LISTEN_STORE,JSON.stringify(listenPrefs));}catch(e){$('voiceStatus').textContent='待機設定を保存できません。今回の設定は使用できます。';}}
+function updateListenUI(){const standby=listenMode==='standby',active=listenMode==='active';const d=$('voiceDialog');d.classList.toggle('standby',standby);d.classList.toggle('black',standby&&listenPrefs.black);$('voiceStandbyPanel').hidden=!standby;$('voiceNormalPanel').hidden=standby;$('voiceActiveBanner').hidden=!active;$('voiceStandbySettings').hidden=active;$('voiceListen').hidden=active;$('standbyTitle').textContent=listenPrefs.word+' 待機中';$('standbyCall').textContent='「ねえ、'+listenPrefs.word+'」と呼んでください。';$('standbyMic').textContent=recognition?'マイク使用中・呼びかけ待機':'マイク準備中…';d.setAttribute('aria-labelledby',standby?'standbyTitle':'voiceTitle');$('voiceListen').disabled=false;}
+function clearListenTimer(){clearTimeout(listenTimer);listenTimer=null;clearTimeout(listenWatch);listenWatch=null;}
+function abortListening(){clearListenTimer();if(recognition){const r=recognition;recognition=null;try{r.abort();}catch(e){}}}
+function cancelListenSpeech(){listenSpeechToken++;clearTimeout(listenSpeechTimer);listenSpeechTimer=null;listenSpeaking=false;try{window.speechSynthesis?.cancel();}catch(e){}}
+function releaseWake(){if(wakeLock){const l=wakeLock;wakeLock=null;try{l.release().catch(()=>{});}catch(e){}}}
+async function requestWake(){if(!listenPrefs.keep){$('standbyLock').textContent='画面消灯防止：OFF';return;}if(!navigator.wakeLock||document.hidden){$('standbyLock').textContent='画面消灯防止：利用できません';return;}if(wakeLock||wakeRequest)return;wakeRequest=true;const epoch=listenEpoch;try{const l=await navigator.wakeLock.request('screen');if(listenMode==='off'||epoch!==listenEpoch||document.hidden){await l.release();return;}wakeLock=l;$('standbyLock').textContent='画面消灯防止：ON';l.addEventListener('release',()=>{if(wakeLock===l){wakeLock=null;$('standbyLock').textContent='画面消灯防止：解除されました';}});}catch(e){$('standbyLock').textContent='画面消灯防止：利用できません';}finally{wakeRequest=false;if(listenMode!=='off'&&epoch!==listenEpoch&&!document.hidden)requestWake();}}
+function scheduleListen(ms=450){clearTimeout(listenTimer);if(listenMode==='off'||listenSpeaking||document.hidden||recognition)return;const epoch=listenEpoch;listenTimer=setTimeout(()=>{if(epoch===listenEpoch)runListening();},ms);}
+function resetListenIdle(){clearTimeout(listenIdleTimer);if(listenMode!=='active'||!listenPrefs.idle||listenSpeaking)return;listenIdleTimer=setTimeout(()=>returnToStandby(false),listenPrefs.idle*1000);}
+function listenSpeak(text){abortListening();cancelListenSpeech();clearTimeout(listenIdleTimer);if(!text||!voiceState.speak||!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){resetListenIdle();scheduleListen();return;}
+  const token=listenSpeechToken;listenSpeaking=true;if(listenMode==='standby')$('standbyMic').textContent='応答中・マイク一時停止';else $('activeHint').textContent='読み上げ中… 終わってから話してください。';
+  const finish=()=>{if(token!==listenSpeechToken||!listenSpeaking)return;clearTimeout(listenSpeechTimer);listenSpeechTimer=null;listenSpeaking=false;resetListenIdle();scheduleListen(600);};
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.onend=finish;u.onerror=finish;listenSpeechTimer=setTimeout(()=>{if(token!==listenSpeechToken)return;try{window.speechSynthesis.cancel();}catch(e){}finish();},Math.min(90000,Math.max(12000,text.length*450)));window.speechSynthesis.speak(u);}catch(e){finish();}}
+function endListening(message='音声待機を終了しました。'){if(listenMode==='off')return;listenMode='off';listenEpoch++;abortListening();cancelListenSpeech();clearTimeout(listenIdleTimer);clearTimeout(listenLimitTimer);releaseWake();clearPending();updateListenUI();$('voiceStatus').textContent=message;}
+function enterActive(){if(listenMode==='off')return;abortListening();listenMode='active';listenErrors=0;clearPending();updateListenUI();$('voiceStatus').textContent=listenPrefs.greeting||'出荷内容を話してください。';$('voiceRecognized').textContent='呼びかけを認識しました。';$('voicePreview').textContent='';listenSpeak(listenPrefs.greeting);}
+function returnToStandby(answer=true){if(listenMode!=='active')return;abortListening();clearTimeout(listenIdleTimer);clearPending();listenMode='standby';updateListenUI();if(answer)listenSpeak(listenPrefs.farewell);else{cancelListenSpeech();scheduleListen();}}
+function handleListenResult(text,confidence){const command=listenCommand(text);if(command==='stop'){endListening();voiceSpeak('音声待機を終了しました。');return;}if(listenMode==='standby'){if(isWake(text))enterActive();else scheduleListen();return;}if(command==='return'){returnToStandby();return;}if(isWake(text)){listenSpeak(listenPrefs.greeting);return;}resetListenIdle();processVoice(text,confidence);if(!listenSpeaking){resetListenIdle();scheduleListen();}}
+function runListening(){if(listenMode==='off'||recognition||listenSpeaking||document.hidden)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){endListening('この環境では音声待機を利用できません。通常の文字入力は使えます。');return;}let r;try{r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;let result=null,error=null;const epoch=listenEpoch;
+    r.onstart=()=>{if(recognition!==r)return;clearTimeout(listenWatch);$('standbyMic').textContent='マイク使用中・呼びかけ待機';if(listenMode==='active')$('activeHint').textContent='聞き取り中… 続けて話せます。「ありがとう」で待機へ。';listenWatch=setTimeout(()=>{if(recognition!==r)return;abortListening();scheduleListen(750);},60000);};
+    r.onresult=e=>{if(recognition!==r)return;const x=e.results[e.resultIndex][0];result={text:x.transcript,confidence:typeof x.confidence==='number'?x.confidence:null};};
+    r.onerror=e=>{error=e.error;};
+    r.onend=()=>{if(recognition!==r||epoch!==listenEpoch)return;recognition=null;clearTimeout(listenWatch);listenWatch=null;
+      if(error&&['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(error)){endListening('音声待機を停止しました。マイクの許可・音声認識設定を確認してください。（'+error+'）');return;}
+      if(error&&error!=='no-speech'&&error!=='aborted'){if(++listenErrors>=3){endListening('音声認識に繰り返し失敗したため停止しました。ネット接続などを確認してください。（'+error+'）');return;}scheduleListen(1500*listenErrors);return;}
+      listenErrors=0;if(result&&!error)handleListenResult(result.text,result.confidence);else scheduleListen(650);};
+    listenWatch=setTimeout(()=>{if(recognition!==r)return;abortListening();if(++listenErrors>=3)endListening('音声認識を開始できなかったため停止しました。');else scheduleListen(1500);},12000);
+    r.start();
+  }catch(e){if(recognition===r)recognition=null;clearTimeout(listenWatch);if(++listenErrors>=3)endListening('音声待機を開始できません。Chromeのマイク許可を確認してください。');else scheduleListen(1500);}}
+function startListening(){if(listenMode!=='off')return;saveListenControls();if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){$('voiceStatus').textContent='このブラウザでは音声待機を使用できません。';return;}if(document.hidden)return;const wasListening=!!recognition;abortListening();cancelListenSpeech();clearPending();listenEpoch++;listenMode='standby';listenErrors=0;updateListenUI();requestWake();if(listenPrefs.limit)listenLimitTimer=setTimeout(()=>endListening('設定時間に達したため音声待機を終了しました。'),listenPrefs.limit*60000);if(wasListening)scheduleListen(500);else runListening();}
+function interactiveVoice(fn){if(listenMode==='active'){abortListening();cancelListenSpeech();resetListenIdle();fn();if(!listenSpeaking){resetListenIdle();scheduleListen();}}else fn();}
+$('voiceFab').onclick=()=>openVoice(true);$('voiceMenu').onclick=()=>openVoice(false);$('voiceListen').onclick=startVoice;
+$('voiceTextSubmit').onclick=()=>interactiveVoice(()=>processVoice($('voiceText').value));$('voiceAccept').onclick=()=>interactiveVoice(acceptVoice);$('voiceReject').onclick=()=>interactiveVoice(()=>{clearPending();voiceStatus('登録をキャンセルしました。');});$('voiceUndo').onclick=()=>interactiveVoice(()=>undoVoice());
+$('voiceClose').onclick=()=>$('voiceDialog').close();$('voiceDialog').addEventListener('close',()=>{endListening();if(recognition){const r=recognition;recognition=null;try{r.abort();}catch(e){}}$('voiceListen').disabled=false;$('voiceListen').textContent='🎙 話す';clearPending();});
+$('voiceSpeakOn').onchange=()=>{voiceState.speak=$('voiceSpeakOn').checked;if(!voiceState.speak){if(listenMode!=='off'){cancelListenSpeech();resetListenIdle();scheduleListen();}else if('speechSynthesis'in window)window.speechSynthesis.cancel();}persistVoice();};$('voiceAskOn').onchange=()=>{voiceState.confirm=$('voiceAskOn').checked;persistVoice();};
+$('standbyStart').onclick=startListening;$('standbyWake').onclick=enterActive;$('standbyStop').onclick=()=>endListening();$('activeStop').onclick=()=>endListening();$('activeReturn').onclick=()=>returnToStandby();
+for(const id of ['listenWord','listenBlack','listenKeep','listenIdle','listenLimit','listenGreeting','listenFarewell'])$(id).onchange=saveListenControls;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&listenMode!=='off')endListening('画面が非表示になったため音声待機を終了しました。再開するには開始ボタンを押してください。');});window.addEventListener('pagehide',()=>endListening());
+loadListenControls();updateListenUI();renderVoiceHistory();
 
 /* ---------- Service Worker ---------- */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
