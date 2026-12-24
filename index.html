@@ -353,7 +353,7 @@
     </section>
   </div>
 
-  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.9</footer>
+  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.11</footer>
 </main>
 
 <button type="button" class="voiceFab" id="voiceFab" aria-label="音声で出荷登録" title="音声で出荷登録">🎙</button>
@@ -834,9 +834,15 @@ function switchView(view){
 }
 $('viewTabs').onclick=e=>{const btn=e.target.closest('button');if(btn)switchView(btn.dataset.view)};
 
-/* ---------- 音声出荷登録 v1.9（出荷・予定表の保存キーは変更しない） ---------- */
+/* ---------- 音声出荷登録 v1.11（出荷・予定表の保存キーは変更しない） ---------- */
 const VOICE_STORE='coloste-voice-v1';
 const normVoice=s=>String(s).normalize('NFKC').toUpperCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s+/g,'').replace(/LEVEL|れべる|LV\.?/g,'LV');
+// Ignore speech hesitations at the start or after an explicit pause; keep the original transcript for display/history.
+const fillerPattern='(?:え[ー〜～]*っ?と(?:ー+)?|ええと|ええっと|う[ー〜～]+ん(?:と(?:ー+)?)?|ううんと|ん[ー〜～]+(?:と)?|あの(?:ー+|ぉ+)?(?:ね)?|その(?:ー+|ぉ+)|え[ー〜～]+|あ[ー〜～]+|う[ー〜～]+|えっと|うんと)';
+const fillerLead=new RegExp('^(?:[、,。．.・…:：「」]*'+fillerPattern+')+[、,。．.・…:：「」]*');
+const fillerAfterPause=new RegExp('([、,。．.・…:：])(?:'+fillerPattern+'[、,。．.・…:：]*)+','g');
+function stripVoiceFillers(s){return s.replace(fillerLead,'').replace(fillerAfterPause,'$1');}
+function fillerOnly(raw){const n=normVoice(raw);return !!n&&fillerLead.test(n)&&!stripVoiceFillers(n).replace(/[、,。．.・…:：「」！!]/g,'');}
 const voiceAliases={
  'カブ':['蕪','かぶ','株'], 'ジャガイモ':['じゃが芋','馬鈴薯'], 'キュウリ':['胡瓜'], 'イチゴ':['苺'], 'キャベツ':[], 'トウモロコシ':['玉蜀黍'], 'タマネギ':['玉ねぎ','玉葱'], 'カボチャ':['南瓜'], 'ナス':['茄子'], 'ニンジン':['人参'], 'サツマイモ':['さつま芋','薩摩芋'], 'ホウレンソウ':['ほうれん草','菠菜','法蓮草','法連草','菠薐草'], 'ピーマン':[], 'モモ':['桃'], 'リンゴ':['林檎'], 'ブドウ':['葡萄'], 'ムーンドロップ草':['むーんどろっぷ'], 'トイフラワー':[], 'ピンクキャット草':['ぴんくきゃっと'], '青マジックレッド草':['青まじっくれっど','まじっくれっど青','青まじっくぽっど'], '赤マジックレッド草':['赤まじっくれっど','まじっくれっど赤','赤まじっくぽっど'], 'シイタケ':['椎茸'], 'マツタケ':['松茸'], 'ドクツルタケ':['毒鶴茸','毒つるたけ','毒蔓茸','毒ツル茸','毒鶴タケ','毒蔓タケ'], '鶏の卵':['鶏卵','鶏卵子','鶏のたまご','鶏の玉子','にわとりの玉子','にわとりの卵','にわとりのたまご','鶏たまご','鶏卵'], 'アヒルの卵':['あひる卵','あひるのたまご','あひるたまご','アヒルの玉子','家鴨の卵'], '牛乳':['ぎゅうにゅう','ミルク'], '羊毛':['ようもう'], 'マヨネーズ':['まよ'], 'チーズ':[], 'ヨーグルト':[], '毛糸玉':['毛糸','けいとだま']
 };
@@ -850,8 +856,8 @@ const digitMap={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,
 function voiceNumber(s){if(/^\d+$/.test(s))return Number(s);if(s==='百'||s==='一百')return 100;if(s.includes('百'))return NaN;if(s.includes('十')){const p=s.split('十');if(p.length!==2||p[0].length>1||p[1].length>1)return NaN;return (p[0]?digitMap[p[0]]:1)*10+(p[1]?digitMap[p[1]]:0);}return Number([...s].map(c=>digitMap[c]??'x').join(''));}
 const numPattern='(?:[0-9]+|[〇零一二三四五六七八九十百]+)';
 const fail=message=>({error:message});
-function parseVoice(raw){
- let s=normVoice(raw);
+function parseVoiceExact(raw){
+ let s=stripVoiceFillers(normVoice(raw));
  if(/[?？]/.test(s))return fail('質問ではなく、登録する内容を指定してください。');
  s=s.replace(/[！!。．.、,]+$/g,'');
  if(!s)return fail('品目とレベルを話すか入力してください。');
@@ -913,6 +919,96 @@ function parseVoice(raw){
  targets=[...new Map(targets.map(t=>[t.k,t])).values()];
  return targets.length?{targets,needsConfirmation}:fail('登録対象がありません。');
 }
+
+// Second pass: a small, offline, game-specific reading dictionary. Not a general kanji-to-kana engine.
+// Keep the original transcription and the exact parser as the first choice.
+const readingWords=[
+ ['青マジックレッド草',['あおまじっくれっどそう','あおまじっくれっどぐさ','あおまじっくれっど','青まじっくれっどそう']],
+ ['赤マジックレッド草',['あかまじっくれっどそう','あかまじっくれっどぐさ','あかまじっくれっど','赤まじっくれっどそう']],
+ ['ムーンドロップ草',['むーんどろっぷそう','むーんどろっぷぐさ','むーんどろっぷ草']],
+ ['ピンクキャット草',['ぴんくきゃっとそう','ぴんくきゃっとぐさ','ぴんくきゃっと草']],
+ ['ドクツルタケ',['どくつる茸','毒つる茸','毒ツルたけ','毒鶴たけ','毒蔓たけ']],
+ ['鶏の卵',['にわとりのたまご','にわとりのたま子','けいらん','鶏のたま子']],
+ ['アヒルの卵',['あひるのたまご','あひるのたま子','あひるの玉子','家鴨のたまご']],
+ ['牛乳',['ぎゅうにゅう']],['羊毛',['ようもう']],['毛糸玉',['けいとだま','毛糸だま']],
+ ['ホウレンソウ',['ほうれんそう','ほうれん草','ほーれんそう']],
+ ['ジャガイモ',['じゃがいも','じゃが芋']],['サツマイモ',['さつまいも','さつま芋']],
+ ['出荷',['しゅっか']],['収穫',['しゅうかく']],['登録',['とうろく']],['記録',['きろく']],
+ ['確認',['かくにん']],['達成',['たっせい']],['完成',['かんせい']],['済み',['ずみ']],
+ ['全部',['ぜんぶ','ぜんしゅるい','ぜんしゅべつ']],['すべて',['全て']],
+ ['NORMAL',['つうじょう','ふつう','のーまる']],['BIG',['おおきい','おおきな','きょだい','びっぐ']],
+ ['CAN',['かんづめ','かん詰め','かん詰','缶づめ']],['Sサイズ',['えすさいず']],['Mサイズ',['えむさいず']],['Lサイズ',['えるさいず']],
+ ['サイズ',['さいず']],['取り消し',['とりけし']],['確定',['かくてい']],['中止',['ちゅうし']],['訂正',['ていせい']],
+ ['今日',['きょう']],['今回',['こんかい']],['お願い',['おねがい']],['一括',['いっかつ']],['手に入れた',['てにいれた']],
+ ['数量',['すうりょう']],
+];
+// Less reliable homophones: these may be something other than the intended game word.
+const readingAmbiguous=[
+ ['カブ',['下部','科部','歌舞','華部','蚊部','かぶう']],
+ ['イチゴ',['一期','一護']],['キュウリ',['旧里','九里']],['ニンジン',['仁人','人陣']],
+ ['シイタケ',['椎竹','しい竹']],['マツタケ',['まつ竹']],['ドクツルタケ',['毒鶴竹','毒蔓竹','毒つる竹']],
+ ['牛乳',['牛入','牛にゅう']],['羊毛',['用毛','洋毛']],['毛糸玉',['毛糸球','系と玉']],
+ ['CAN',['かんずめ','かんつめ','缶爪','間詰め','感詰め','管詰め','缶ずめ']],
+ ['NORMAL',['のうまる']],['出荷',['出火','出科','出化','しゅつか']],['収穫',['収獲']],['登録',['登録','登ろく']]
+];
+const readingMap=new Map();
+for(const [word,variants] of readingWords)for(const v of variants){const n=normVoice(v);if(n.length>=2)readingMap.set(n,{word:normVoice(word),ambiguous:false});}
+for(const [word,variants] of readingAmbiguous)for(const v of variants)readingMap.set(normVoice(v),{word:normVoice(word),ambiguous:true});
+// Canonical item readings are already covered by the original kana normalizer. Add known readings of kanji item labels.
+const readingRe=new RegExp([...readingMap.keys()].sort((a,b)=>b.length-a.length).map(escapeRe).join('|'),'g');
+const kanaNums=new Map([['ひゃく',100]]);
+const kanaDigits=[[],['いち'],['に'],['さん'],['よん','し'],['ご'],['ろく'],['なな','しち'],['はち'],['きゅう','く']];
+for(let d=1;d<=9;d++)for(const w of kanaDigits[d])kanaNums.set(w,d);
+for(let t=1;t<=9;t++)for(const prefix of t===1?['']:kanaDigits[t]){
+ const ten=prefix+'じゅう';kanaNums.set(ten,t*10);
+ for(let d=1;d<=9;d++)for(const w of kanaDigits[d])kanaNums.set(ten+w,t*10+d);
+}
+const kanaNumRe=[...kanaNums.keys()].sort((a,b)=>b.length-a.length).map(escapeRe).join('|');
+function readingPass(raw){
+ let s=stripVoiceFillers(normVoice(raw)),ambiguous=false;
+ // Replace complete dictionary phrases in one pass; do not recursively replace the output.
+ s=s.replace(readingRe,m=>{const v=readingMap.get(m);if(v.ambiguous)ambiguous=true;return v.word;});
+ // A reading such as "じゅうに" may mean 12 or 10 + に: always confirm kana numbers.
+ s=s.replace(new RegExp('(LV|から)('+kanaNumRe+')','g'),(_,prefix,n)=>{ambiguous=true;return prefix+kanaNums.get(n);});
+ // Single kanji "kan" is meaningful only at a type boundary, and always confirmed.
+ s=s.replace(/(LV[0-9]+(?:から[0-9]+まで)?(?:[、,]|の|を|は)*)(間|感|勘|管|完|巻|環|観|冠|貫|刊|換|寒|乾|漢|関|艦)(?=$|[、,。！!]|(?:を|で|も|の)?(?:出荷|収穫|登録|記録|達成)|と(?:のーまる|NORMAL|びっぐ|BIG|缶詰|CAN))/g,(_,p)=>{ambiguous=true;return p+'CAN';});
+ return {text:s,ambiguous};
+}
+function readingEligible(result){return !!result.error&&/品目が特定できません|認識文に解釈できない部分|レベルを1～100で指定|サイズ（S・M・L）/.test(result.error);}
+function oneReadingEdit(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length)return [...a].filter((c,i)=>c!==b[i]).length===1;
+ if(a.length>b.length)[a,b]=[b,a];
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ return a.slice(i)===b.slice(i+1);
+}
+function nearReadingCandidate(s){
+ if(itemHits(s).length)return null;
+ const m=s.match(/^([ぁ-ゖー]{4,30}?)(の|[、,])?LV(?=[0-9〇零一二三四五六七八九十百])/);
+ if(!m)return null;
+ const word=m[1], candidates=new Map();
+ for(const [reading,base] of aliases){
+  if(!/^[ぁ-ゖー]{5,30}$/.test(reading)||!oneReadingEdit(word,reading))continue;
+  const replacement=normVoice(base)+s.slice(word.length);
+  const r=parseVoiceExact(replacement);
+  if(r.targets)candidates.set(r.targets.map(t=>t.k).sort().join('|'),{...r,needsConfirmation:true,reading:replacement});
+ }
+ return candidates.size===1?[...candidates.values()][0]:null;
+}
+function parseVoice(raw){
+ const first=parseVoiceExact(raw);
+ if(!readingEligible(first))return first;
+ const normalized=stripVoiceFillers(normVoice(raw));
+ const pass=readingPass(raw);
+ const recovered=pass.text===normalized?first:parseVoiceExact(pass.text);
+ // Do not rescue unsupported sizes, types, invalid ranges, questions or negations.
+ if(recovered.targets)return {...recovered,needsConfirmation:!!(recovered.needsConfirmation||pass.ambiguous),reading:pass.text};
+ // Kana correction/confirmation commands are accepted only if the exact command parser recognizes them.
+ if(recovered.command&&recovered.command!=='confirm'&&recovered.command!=='undo'&&recovered.command!=='cancel')return recovered;
+ if(readingEligible(recovered))return nearReadingCandidate(pass.text)||first;
+ return first;
+}
+
 const voiceDefault=()=>({speak:true,confirm:false,history:[],lastTx:null});
 let voiceState=voiceDefault(),pendingVoice=null,recognition=null;
 try{const obj=JSON.parse(localStorage.getItem(VOICE_STORE)||'null');if(obj&&typeof obj==='object'){voiceState.speak=obj.speak!==false;voiceState.confirm=obj.confirm===true;voiceState.history=Array.isArray(obj.history)?obj.history.slice(0,100):[];if(obj.lastTx&&Array.isArray(obj.lastTx.changes)&&obj.lastTx.changes.every(c=>validKeys.has(c.k)&&[null,'done','no','na'].includes(c.before)&&[null,'done','no','na'].includes(c.after)))voiceState.lastTx=obj.lastTx;}}catch(e){}
@@ -962,17 +1058,17 @@ function processRecognizedVoice(result){const candidate=alternativeVoice(result.
  pendingVoice={kind:'register',raw:result.text+'（認識候補：'+candidate.text+'）',ts:candidate.targets};$('voiceConfirmArea').hidden=false;
  voiceStatus('別の認識候補があります：'+targetSummary(candidate.targets)+'。正しければ「はい」または確定ボタンで登録します。',targetSummary(candidate.targets,true)+'でよろしいですか？');
 }
-function processVoice(raw,confidence=null){$('voiceText').value=raw;$('voiceRecognized').textContent=raw;$('voicePreview').textContent='';const result=parseVoice(raw);if(result.command==='confirm'){acceptVoice();return;}if(result.command==='cancel'){clearPending();voiceStatus('確認をキャンセルしました。');return;}clearPending();if(result.error){voiceStatus(result.error+' 登録していません。','内容を特定できませんでした。登録していません。');voiceLog(raw,[],'要確認：'+result.error);return;}if(result.command==='undo'){undoVoice(raw);return;}if(result.command==='correct'){correctVoice(result.level,raw);return;}const ts=result.targets;$('voicePreview').textContent=targetSummary(ts);if(result.needsConfirmation||voiceState.confirm||(confidence!==null&&confidence>0&&confidence<0.65)||ts.length>30||ts.some(t=>marks[t.k]==='na')){pendingVoice={kind:'register',raw,ts};$('voiceConfirmArea').hidden=false;voiceStatus((result.needsConfirmation?'缶詰の誤変換と思われます。':'')+'登録内容を確認してください。「はい」または確定ボタンで登録します。',targetSummary(ts,true)+'でよろしいですか？');return;}registerVoice(ts,raw);}
-function startVoice(){if(listenMode!=='off'||recognition)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceStatus('この環境ではマイク音声認識が使えません。文字入力またはキーボードのマイクを利用してください。','');return;}try{if('speechSynthesis'in window)window.speechSynthesis.cancel();const r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;let result=null,errored=false;r.onstart=()=>{$('voiceListen').textContent='聞き取り中…';$('voiceListen').disabled=true;$('voiceStatus').textContent='話してください。';};r.onresult=e=>{result=readVoiceResult(e);};r.onerror=e=>{errored=true;const why={'not-allowed':'マイクの許可を確認してください。','service-not-allowed':'音声認識サービスが利用できません。','network':'ネット接続を確認してください。','no-speech':'声が聞き取れませんでした。','audio-capture':'マイクを利用できません。','aborted':'聞き取りを中止しました。'};voiceStatus(why[e.error]||'音声認識に失敗しました。文字入力でも登録できます。','');};r.onend=()=>{if(recognition!==r)return;recognition=null;$('voiceListen').textContent='🎙 話す';$('voiceListen').disabled=false;if(result&&!errored&&$('voiceDialog').open)processRecognizedVoice(result);};r.start();}catch(e){recognition=null;$('voiceListen').disabled=false;voiceStatus('音声認識を開始できません。Chromeのマイク許可やネット接続を確認してください。','');}}
+function processVoice(raw,confidence=null){$('voiceText').value=raw;$('voiceRecognized').textContent=raw;$('voicePreview').textContent='';const result=parseVoice(raw);if(result.reading)$('voiceRecognized').textContent=raw+'\n読み方補正：'+result.reading;if(result.command==='confirm'){acceptVoice();return;}if(result.command==='cancel'){clearPending();voiceStatus('確認をキャンセルしました。');return;}clearPending();if(result.error){voiceStatus(result.error+' 登録していません。','内容を特定できませんでした。登録していません。');voiceLog(raw,[],'要確認：'+result.error);return;}if(result.command==='undo'){undoVoice(raw);return;}if(result.command==='correct'){correctVoice(result.level,raw);return;}const ts=result.targets;$('voicePreview').textContent=targetSummary(ts);if(result.needsConfirmation||voiceState.confirm||(confidence!==null&&confidence>0&&confidence<0.65)||ts.length>30||ts.some(t=>marks[t.k]==='na')){pendingVoice={kind:'register',raw,ts};$('voiceConfirmArea').hidden=false;voiceStatus((result.needsConfirmation?(result.reading?'読み方から登録候補を推定しました。':'缶詰の誤変換と思われます。'):'')+'登録内容を確認してください。「はい」または確定ボタンで登録します。',targetSummary(ts,true)+'でよろしいですか？');return;}registerVoice(ts,raw);}
+function startVoice(retried=false){if(listenMode!=='off'||recognition)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceStatus('この環境ではマイク音声認識が使えません。文字入力またはキーボードのマイクを利用してください。','');return;}try{if('speechSynthesis'in window)window.speechSynthesis.cancel();const r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;let result=null,errored=false;r.onstart=()=>{$('voiceListen').textContent='聞き取り中…';$('voiceListen').disabled=true;$('voiceStatus').textContent='話してください。';};r.onresult=e=>{result=readVoiceResult(e);};r.onerror=e=>{errored=true;const why={'not-allowed':'マイクの許可を確認してください。','service-not-allowed':'音声認識サービスが利用できません。','network':'ネット接続を確認してください。','no-speech':'声が聞き取れませんでした。','audio-capture':'マイクを利用できません。','aborted':'聞き取りを中止しました。'};voiceStatus(why[e.error]||'音声認識に失敗しました。文字入力でも登録できます。','');};r.onend=()=>{if(recognition!==r)return;recognition=null;$('voiceListen').textContent='🎙 話す';$('voiceListen').disabled=false;if(result&&!errored&&$('voiceDialog').open){if(fillerOnly(result.text)){if(retried!==true){$('voiceRecognized').textContent=result.text;$('voiceStatus').textContent='続けて話してください。';startVoice(true);}else{$('voiceRecognized').textContent=result.text;$('voiceStatus').textContent='品目とレベルを続けて話すか、もう一度「話す」を押してください。';}}else processRecognizedVoice(result);}};r.start();}catch(e){recognition=null;$('voiceListen').disabled=false;voiceStatus('音声認識を開始できません。Chromeのマイク許可やネット接続を確認してください。','');}}
 function openVoice(start=false){if(!$('voiceDialog').open)$('voiceDialog').showModal();$('voiceSpeakOn').checked=voiceState.speak;$('voiceAskOn').checked=voiceState.confirm;renderVoiceHistory();if(start)startVoice();}
-/* ---------- コロ助・音声待機 v1.9 ---------- */
+/* ---------- コロ助・音声待機 v1.11 ---------- */
 const LISTEN_STORE='coloste-listen-v1';
 const listenDefaults={word:'コロ助',black:true,keep:true,idle:45,limit:60,greeting:'はい、どうぞ！',farewell:'お疲れさまです！ また呼んでくださいね。'};
 let listenPrefs={...listenDefaults};
 function cleanListenPrefs(raw){const o=raw||{};return {word:String(o.word||listenDefaults.word).trim().slice(0,30)||listenDefaults.word,black:o.black!==false,keep:o.keep!==false,idle:[0,20,45,90,180].includes(+o.idle)?+o.idle:45,limit:[0,15,30,60,120].includes(+o.limit)?+o.limit:60,greeting:typeof o.greeting==='string'?o.greeting.trim().slice(0,60):listenDefaults.greeting,farewell:typeof o.farewell==='string'?o.farewell.trim().slice(0,60):listenDefaults.farewell};}
 try{listenPrefs=cleanListenPrefs(JSON.parse(localStorage.getItem(LISTEN_STORE)||'null'));}catch(e){}
 let listenMode='off',listenEpoch=0,listenTimer=null,listenIdleTimer=null,listenLimitTimer=null,listenWatch=null,listenSpeechTimer=null,listenSpeaking=false,listenSpeechToken=0,listenErrors=0,wakeLock=null,wakeRequest=false;
-const callNorm=s=>normVoice(s).replace(/[、,。.!！?？・「」『』:：]/g,'').replace(/ー+$/g,'');
+const callNorm=s=>stripVoiceFillers(normVoice(s)).replace(/[、,。.!！?？・「」『』:：]/g,'').replace(/ー+$/g,'');
 function isWake(raw){const name=callNorm(listenPrefs.word),s=callNorm(raw);const names=name===callNorm('コロ助')?['コロ助','ころすけ','コロスケ','コロ介','コロ輔','コロ佑'].map(callNorm):[name];return names.some(n=>n&&['','ねえ','ねぇ','ね','おーい','おい','へい','HEY','OK','おーけー','おけ','はい'].some(p=>s===p+n));}
 function listenCommand(raw){const s=callNorm(raw).replace(/有難う|有り難う|有りがとう/g,'ありがとう');if(/^(?:音声(?:機能|入力|認識|待機)?(?:を)?終了|待機(?:を)?終了|待機(?:を)?停止|まいく(?:を)?停止|まいく(?:を)?切って|完全停止)(?:して|してください)?$/.test(s))return 'stop';if(/^(?:(?:ありがとう|ありがと)(?:ございます|ございました)?(?:待機(?:に)?戻って(?:ください)?|またあとで)?|待機(?:に)?戻って(?:ください)?|待機(?:に)?戻る|もういいよ|またあとで|おやすみ)$/.test(s))return 'return';return null;}
 function loadListenControls(){for(const [id,k] of [['listenWord','word'],['listenIdle','idle'],['listenLimit','limit'],['listenGreeting','greeting'],['listenFarewell','farewell']])$(id).value=listenPrefs[k];$('listenBlack').checked=listenPrefs.black;$('listenKeep').checked=listenPrefs.keep;}
@@ -992,7 +1088,7 @@ function listenSpeak(text){abortListening();cancelListenSpeech();clearTimeout(li
 function endListening(message='音声待機を終了しました。'){if(listenMode==='off')return;listenMode='off';listenEpoch++;abortListening();cancelListenSpeech();clearTimeout(listenIdleTimer);clearTimeout(listenLimitTimer);releaseWake();clearPending();updateListenUI();$('voiceStatus').textContent=message;}
 function enterActive(){if(listenMode==='off')return;abortListening();listenMode='active';listenErrors=0;clearPending();updateListenUI();$('voiceStatus').textContent=listenPrefs.greeting||'出荷内容を話してください。';$('voiceRecognized').textContent='呼びかけを認識しました。';$('voicePreview').textContent='';listenSpeak(listenPrefs.greeting);}
 function returnToStandby(answer=true){if(listenMode!=='active')return;abortListening();clearTimeout(listenIdleTimer);clearPending();listenMode='standby';updateListenUI();if(answer)listenSpeak(listenPrefs.farewell);else{cancelListenSpeech();scheduleListen();}}
-function handleListenResult(text,confidence,alternatives=[]){const command=listenCommand(text);if(command==='stop'){endListening();voiceSpeak('音声待機を終了しました。');return;}if(listenMode==='standby'){if(isWake(text))enterActive();else scheduleListen();return;}if(command==='return'){returnToStandby();return;}if(isWake(text)){listenSpeak(listenPrefs.greeting);return;}resetListenIdle();processRecognizedVoice({text,confidence,alternatives});if(!listenSpeaking){resetListenIdle();scheduleListen();}}
+function handleListenResult(text,confidence,alternatives=[]){if(fillerOnly(text)){if(listenMode==='active'){$('voiceRecognized').textContent=text;$('voiceStatus').textContent='続けて話してください。';}scheduleListen(150);return;}const command=listenCommand(text);if(command==='stop'){endListening();voiceSpeak('音声待機を終了しました。');return;}if(listenMode==='standby'){if(isWake(text))enterActive();else scheduleListen();return;}if(command==='return'){returnToStandby();return;}if(isWake(text)){listenSpeak(listenPrefs.greeting);return;}resetListenIdle();processRecognizedVoice({text,confidence,alternatives});if(!listenSpeaking){resetListenIdle();scheduleListen();}}
 function runListening(){if(listenMode==='off'||recognition||listenSpeaking||document.hidden)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){endListening('この環境では音声待機を利用できません。通常の文字入力は使えます。');return;}let r;try{r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;let result=null,error=null;const epoch=listenEpoch;
     r.onstart=()=>{if(recognition!==r)return;clearTimeout(listenWatch);$('standbyMic').textContent='マイク使用中・呼びかけ待機';if(listenMode==='active')$('activeHint').textContent='聞き取り中… 続けて話せます。「ありがとう」で待機へ。';listenWatch=setTimeout(()=>{if(recognition!==r)return;abortListening();scheduleListen(750);},60000);};
     r.onresult=e=>{if(recognition!==r)return;result=readVoiceResult(e);};
