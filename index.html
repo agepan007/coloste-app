@@ -353,7 +353,7 @@
     </section>
   </div>
 
-  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.8</footer>
+  <footer>コロボックルステーション for ガール ・ 個人用管理ツール v1.9</footer>
 </main>
 
 <button type="button" class="voiceFab" id="voiceFab" aria-label="音声で出荷登録" title="音声で出荷登録">🎙</button>
@@ -393,7 +393,7 @@
   <label class="voiceToggle"><input type="checkbox" id="voiceSpeakOn" checked>登録結果を読み上げる</label>
   <label class="voiceToggle"><input type="checkbox" id="voiceAskOn">登録前に毎回確認する</label>
   <details><summary>音声登録履歴（直近100件）</summary><div id="voiceHistoryList" class="voiceBox"></div></details>
-  <details style="margin-top:10px"><summary>使い方・注意事項</summary><p>「カブ60から65までビッグ」「カブ70ノーマルと缶詰」「カブ80全部」「牛乳Lサイズのレベル2出荷」など。「株」や「蕪」はカブとして認識します。「カブのレベル100をノーマル出荷しました」「出荷済みです」などの話し言葉にも対応します。別の音声認識候補を使う場合は必ず確認します。レベルは必ず指定してください。種別の省略はNORMAL、サイズがある品目はS・M・Lを明示してください。複数品目は「と」で区切って、それぞれのレベルを指定します。</p><p>「さっきの取り消し」で直前の音声登録を一括取消。「ごめん、レベル61だった」で単一品目・単一レベルの直前登録を訂正できます（確認後に確定）。既に済んでいた記録は取消時にも保持します。</p><p>ブラウザ標準の日本語音声認識を使用します。機種・ブラウザ設定によりマイク許可とインターネット接続が必要です。ブラウザの音声サービスに音声が送信される場合があります。利用できない場合は文字入力またはキーボードの音声入力を使えます。音声登録履歴は端末内に保存します。</p></details>
+  <details style="margin-top:10px"><summary>使い方・注意事項</summary><p>「カブ60から65までビッグ」「カブ70ノーマルと缶詰」「カブ80全部」「牛乳Lサイズのレベル2出荷」など。「株」や「蕪」はカブとして認識します。「カブのレベル100をノーマル出荷しました」「出荷済みです」などの話し言葉にも対応します。「カン」「缶」「カンヅメ」もCANとして認識します。「間出荷」など曖昧な誤変換は登録前に確認します。別の音声認識候補を使う場合は必ず確認します。レベルは必ず指定してください。種別の省略はNORMAL、サイズがある品目はS・M・Lを明示してください。複数品目は「と」で区切って、それぞれのレベルを指定します。</p><p>「さっきの取り消し」で直前の音声登録を一括取消。「ごめん、レベル61だった」で単一品目・単一レベルの直前登録を訂正できます（確認後に確定）。既に済んでいた記録は取消時にも保持します。</p><p>ブラウザ標準の日本語音声認識を使用します。機種・ブラウザ設定によりマイク許可とインターネット接続が必要です。ブラウザの音声サービスに音声が送信される場合があります。利用できない場合は文字入力またはキーボードの音声入力を使えます。音声登録履歴は端末内に保存します。</p></details>
   </div>
 </dialog>
 
@@ -834,7 +834,7 @@ function switchView(view){
 }
 $('viewTabs').onclick=e=>{const btn=e.target.closest('button');if(btn)switchView(btn.dataset.view)};
 
-/* ---------- 音声出荷登録 v1.8（出荷・予定表の保存キーは変更しない） ---------- */
+/* ---------- 音声出荷登録 v1.9（出荷・予定表の保存キーは変更しない） ---------- */
 const VOICE_STORE='coloste-voice-v1';
 const normVoice=s=>String(s).normalize('NFKC').toUpperCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s+/g,'').replace(/LEVEL|れべる|LV\.?/g,'LV');
 const voiceAliases={
@@ -863,7 +863,7 @@ function parseVoice(raw){
  if(/(?:してない|していない|してません|していません|しておらず|しておりません|しなかった|しませんでした|できなかった|出来なかった|できてない|出来てない|できていない|出来ていない|まだ|未登録|未収穫|つもり|しよう|する予定|したい|しようと思|しなくて|したっけ|したかどうか|したかもしれ|したはず|したと思う|したと思います|したと思った|したいと思|してほしい|して欲しい|しなきゃ|しなければ|出荷せず|未出荷|未達成|取り消|取消|とりけ|じゃない|ではない|ではなく|じゃなく|ないかも|予定|しない|しません|していい|したら|したい|するなら|ですか|かな|かも|[?？])/.test(s))return fail('登録する内容を肯定形ではっきり指定してください。');
  // Do not infer missing items or ambiguous size from current screen.
  const hits=itemHits(s);if(!hits.length)return fail('品目が特定できません。アプリの品目名を指定してください。');
- let parts=[],start=0;
+ let parts=[],start=0,needsConfirmation=false;
  for(let i=1;i<hits.length;i++){
    const prev=hits[i-1],next=hits[i],gap=s.slice(prev.end,next.index),seps=[...gap.matchAll(/(?:そして|それと|および|あと|と[、,]?|[、,。;；])/g)];
    if(!seps.length)return fail('複数品目は「と」で区切り、それぞれのレベルを指定してください。');
@@ -875,7 +875,13 @@ function parseVoice(raw){
    const h=itemHits(p);if(h.length!==1)return fail('品目を一つずつ特定できませんでした。');
    const base=h[0].base, choices=voiceBases.get(base);let rest=p.slice(0,h[0].index)+p.slice(h[0].end);
    const types=[];const all=/全部|全種類|全種別|すべて|全て/.test(rest);
-   const typeRules=[['NORMAL',/NORMAL|のーまる|通常(?:品|サイズ|さいず)?|普通(?:品|サイズ|さいず)?/g],['BIG',/BIG|びっぐ|びっく|大きい|大きな|巨大/g],['CAN',/CAN|缶詰め?|かんづめ|缶詰品/g]];
+   // Recognize CAN shorthand only in a type-like position. Ambiguous kanji need confirmation.
+   const ambiguousCan=/(?:間|感|勘|管|館|官|完|巻|環|観|冠|貫|刊|換|寒|乾|漢|関|艦)(?=(?:を|で|の)?(?:出荷|収穫|登録|記録|達成))/g;
+   if(ambiguousCan.test(rest)){needsConfirmation=true;ambiguousCan.lastIndex=0;rest=rest.replace(ambiguousCan,'CAN');}
+   // Common mixed-script and homophone spellings of kanzume; unusual ones require confirmation.
+   const ambiguousCanFull=/(?:缶爪|間詰め?|感詰め?|勘詰め?|管詰め?|館詰め?|貫詰め?|完詰め?|缶ずめ|かんずめ|かんつめ|缶つめ)/g;
+   if(ambiguousCanFull.test(rest)){needsConfirmation=true;ambiguousCanFull.lastIndex=0;rest=rest.replace(ambiguousCanFull,'CAN');}
+   const typeRules=[['NORMAL',/NORMAL|のーまる|通常(?:品|サイズ|さいず)?|普通(?:品|サイズ|さいず)?/g],['BIG',/BIG|びっぐ|びっく|大きい|大きな|巨大/g],['CAN',/CAN|缶詰(?:め|品)?|缶づめ|かん詰(?:め|品)?|かんづめ|(?:缶|かん|KAN)(?=(?:[、,。・!！]|$|(?:を|で|も|の)?(?:出荷|収穫|登録|記録|達成)|と|や|及び))/g]];
    for(const [t,re] of typeRules){if(re.test(rest))types.push(t);re.lastIndex=0;rest=rest.replace(re,'');}
    if(all&&types.length)return fail('「全部」と個別の種別が混在しています。');
    rest=rest.replace(/全部|全種類|全種別|すべて|全て/g,'');
@@ -905,7 +911,7 @@ function parseVoice(raw){
    for(let lv=lo;lv<=hi;lv++)for(const type of ts)targets.push({k:key(chosen,lv,type),name:chosen.name,lv,type});
  }
  targets=[...new Map(targets.map(t=>[t.k,t])).values()];
- return targets.length?{targets}:fail('登録対象がありません。');
+ return targets.length?{targets,needsConfirmation}:fail('登録対象がありません。');
 }
 const voiceDefault=()=>({speak:true,confirm:false,history:[],lastTx:null});
 let voiceState=voiceDefault(),pendingVoice=null,recognition=null;
@@ -956,10 +962,10 @@ function processRecognizedVoice(result){const candidate=alternativeVoice(result.
  pendingVoice={kind:'register',raw:result.text+'（認識候補：'+candidate.text+'）',ts:candidate.targets};$('voiceConfirmArea').hidden=false;
  voiceStatus('別の認識候補があります：'+targetSummary(candidate.targets)+'。正しければ「はい」または確定ボタンで登録します。',targetSummary(candidate.targets,true)+'でよろしいですか？');
 }
-function processVoice(raw,confidence=null){$('voiceText').value=raw;$('voiceRecognized').textContent=raw;$('voicePreview').textContent='';const result=parseVoice(raw);if(result.command==='confirm'){acceptVoice();return;}if(result.command==='cancel'){clearPending();voiceStatus('確認をキャンセルしました。');return;}clearPending();if(result.error){voiceStatus(result.error+' 登録していません。','内容を特定できませんでした。登録していません。');voiceLog(raw,[],'要確認：'+result.error);return;}if(result.command==='undo'){undoVoice(raw);return;}if(result.command==='correct'){correctVoice(result.level,raw);return;}const ts=result.targets;$('voicePreview').textContent=targetSummary(ts);if(voiceState.confirm||(confidence!==null&&confidence>0&&confidence<0.65)||ts.length>30||ts.some(t=>marks[t.k]==='na')){pendingVoice={kind:'register',raw,ts};$('voiceConfirmArea').hidden=false;voiceStatus('登録内容を確認してください。「はい」または確定ボタンで登録します。');return;}registerVoice(ts,raw);}
+function processVoice(raw,confidence=null){$('voiceText').value=raw;$('voiceRecognized').textContent=raw;$('voicePreview').textContent='';const result=parseVoice(raw);if(result.command==='confirm'){acceptVoice();return;}if(result.command==='cancel'){clearPending();voiceStatus('確認をキャンセルしました。');return;}clearPending();if(result.error){voiceStatus(result.error+' 登録していません。','内容を特定できませんでした。登録していません。');voiceLog(raw,[],'要確認：'+result.error);return;}if(result.command==='undo'){undoVoice(raw);return;}if(result.command==='correct'){correctVoice(result.level,raw);return;}const ts=result.targets;$('voicePreview').textContent=targetSummary(ts);if(result.needsConfirmation||voiceState.confirm||(confidence!==null&&confidence>0&&confidence<0.65)||ts.length>30||ts.some(t=>marks[t.k]==='na')){pendingVoice={kind:'register',raw,ts};$('voiceConfirmArea').hidden=false;voiceStatus((result.needsConfirmation?'缶詰の誤変換と思われます。':'')+'登録内容を確認してください。「はい」または確定ボタンで登録します。',targetSummary(ts,true)+'でよろしいですか？');return;}registerVoice(ts,raw);}
 function startVoice(){if(listenMode!=='off'||recognition)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceStatus('この環境ではマイク音声認識が使えません。文字入力またはキーボードのマイクを利用してください。','');return;}try{if('speechSynthesis'in window)window.speechSynthesis.cancel();const r=new R();recognition=r;r.lang='ja-JP';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;let result=null,errored=false;r.onstart=()=>{$('voiceListen').textContent='聞き取り中…';$('voiceListen').disabled=true;$('voiceStatus').textContent='話してください。';};r.onresult=e=>{result=readVoiceResult(e);};r.onerror=e=>{errored=true;const why={'not-allowed':'マイクの許可を確認してください。','service-not-allowed':'音声認識サービスが利用できません。','network':'ネット接続を確認してください。','no-speech':'声が聞き取れませんでした。','audio-capture':'マイクを利用できません。','aborted':'聞き取りを中止しました。'};voiceStatus(why[e.error]||'音声認識に失敗しました。文字入力でも登録できます。','');};r.onend=()=>{if(recognition!==r)return;recognition=null;$('voiceListen').textContent='🎙 話す';$('voiceListen').disabled=false;if(result&&!errored&&$('voiceDialog').open)processRecognizedVoice(result);};r.start();}catch(e){recognition=null;$('voiceListen').disabled=false;voiceStatus('音声認識を開始できません。Chromeのマイク許可やネット接続を確認してください。','');}}
 function openVoice(start=false){if(!$('voiceDialog').open)$('voiceDialog').showModal();$('voiceSpeakOn').checked=voiceState.speak;$('voiceAskOn').checked=voiceState.confirm;renderVoiceHistory();if(start)startVoice();}
-/* ---------- コロ助・音声待機 v1.8 ---------- */
+/* ---------- コロ助・音声待機 v1.9 ---------- */
 const LISTEN_STORE='coloste-listen-v1';
 const listenDefaults={word:'コロ助',black:true,keep:true,idle:45,limit:60,greeting:'はい、どうぞ！',farewell:'お疲れさまです！ また呼んでくださいね。'};
 let listenPrefs={...listenDefaults};
